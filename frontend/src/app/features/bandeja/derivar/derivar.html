@@ -1,0 +1,114 @@
+<main class="pagina">
+  <h1>{{ desconcluir ? 'Desconcluir hoja de ruta' : 'Derivar hoja de ruta' }}</h1>
+
+  @if (opciones(); as o) {
+    <p class="resumen">
+      <strong>{{ o.hoja.nroTramite }}</strong> · {{ o.hoja.tipoTramite }} · {{ o.hoja.referencia }}
+    </p>
+
+    <form class="tarjeta" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+      @if (desconcluir) {
+        <p>La hoja sale de la conclusión con el mismo número y se remite a Despacho para que continúe su trámite.</p>
+      }
+      <div class="formulario">
+        @if (desconcluir) {
+          <label class="ancho-completo">
+            Motivo de la desconclusión
+            <textarea class="entrada" formControlName="motivo" rows="2" maxlength="500"></textarea>
+          </label>
+        }
+        <label>Dependencia <input [value]="usuario()?.unidad ?? ''" disabled /></label>
+
+        @if (o.puedeExterna) {
+          <label>
+            Tipo de derivación
+            <select formControlName="tipo">
+              <option value="interna">Interna (unidades de la Subalcaldía)</option>
+              <option value="externa">Externa (Alcaldía Central u otra instancia)</option>
+            </select>
+          </label>
+        }
+
+        @if (tipo() === 'interna') {
+          <label class="ancho-completo">
+            Para
+            <select formControlName="idDestino">
+              <option value="" disabled>Seleccione</option>
+              @for (g of grupos(); track g.nombre) {
+                <optgroup [label]="g.nombre">
+                  @for (p of g.personas; track p.id) {
+                    <option [value]="p.id">{{ p.nombre }} — {{ p.cargo }} ({{ p.unidad }})</option>
+                  }
+                </optgroup>
+              }
+            </select>
+          </label>
+        } @else {
+          <label class="ancho-completo">
+            Instancia externa
+            <input formControlName="destinoExterno" maxlength="200" placeholder="Ejemplo: Alcaldía Central - Secretaría General" />
+          </label>
+        }
+
+        <label class="ancho-completo">
+          Proveído
+          <select formControlName="idProveido">
+            <option [ngValue]="0">Seleccione o escriba abajo</option>
+            @for (p of o.proveidos; track p.id) {
+              <option [ngValue]="p.id">{{ p.texto }}</option>
+            }
+          </select>
+        </label>
+        <label class="ancho-completo">
+          Texto del proveído
+          <textarea class="entrada" formControlName="proveido" rows="2" maxlength="500"></textarea>
+        </label>
+        <label class="ancho-completo">
+          Observación
+          <textarea class="entrada" formControlName="observacion" rows="2" maxlength="1000"></textarea>
+        </label>
+        <label>Fojas <input type="number" formControlName="fojas" min="0" /></label>
+        <label>Nro. de carpeta <input formControlName="nroCarpeta" maxlength="60" /></label>
+        @if (tipo() === 'interna') {
+          <label>Plazo (días hábiles) <input type="number" formControlName="plazoDias" min="1" max="365" /></label>
+        }
+      </div>
+
+      <h2>Foto de la hoja de ruta física (obligatoria)</h2>
+      <p>Tome una foto de la hoja ya llenada a mano. Se reduce automáticamente.</p>
+      <input type="file" accept="image/jpeg,image/png" capture="environment" (change)="elegirFoto($event)" />
+      @if (preparandoFoto()) {
+        <p>Preparando la foto…</p>
+      }
+      @if (vistaFoto()) {
+        <img class="vista" [src]="vistaFoto()" alt="Foto de la hoja de ruta" />
+      }
+
+      <h2>Archivos PDF (opcional)</h2>
+      <input type="file" accept="application/pdf,.pdf" multiple (change)="elegirPdfs($event)" />
+      @if (pdfs().length) {
+        <ul>
+          @for (a of pdfs(); track $index) {
+            <li>
+              {{ a.name }} ({{ tamano(a.size) }})
+              <button type="button" class="boton-secundario" (click)="quitarPdf($index)">Quitar</button>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (error()) {
+        <p class="mensaje-error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="acciones botones">
+        <button type="submit" class="boton-principal" [disabled]="enviando() || preparandoFoto()">
+          {{ enviando() ? 'Enviando…' : desconcluir ? 'Desconcluir y remitir a Despacho' : tipo() === 'externa' ? 'Enviar a instancia externa' : 'Derivar' }}
+        </button>
+        <a class="boton-secundario" [routerLink]="desconcluir ? '/conclusiones' : usuario()?.rol === 'Despacho' ? '/hojas' : '/bandeja'">Cancelar</a>
+      </div>
+    </form>
+  } @else if (error()) {
+    <p class="mensaje-error" role="alert">{{ error() }}</p>
+  }
+</main>

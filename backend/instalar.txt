@@ -1,0 +1,7 @@
+Ejecutar en la terminal, dentro de la carpeta backend:
+
+npm install express cors helmet dotenv
+npm install -D typescript@6 tsx @types/node @types/express @types/cors
+npm run dev
+
+Luego abrir: http://localhost:3000/api/health

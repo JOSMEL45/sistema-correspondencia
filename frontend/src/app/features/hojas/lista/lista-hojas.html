@@ -1,0 +1,363 @@
+<div class="mx-auto flex w-full max-w-[90rem] flex-col gap-5 p-4 md:p-6">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">Hojas de ruta</h1>
+      <p class="text-muted-foreground text-sm">Todas las hojas registradas en la Subalcaldía, por estado.</p>
+    </div>
+    @if (esDespacho()) {
+      <button hlmBtn type="button" (click)="crearHoja()">
+        <ng-icon name="lucidePlus" />
+        Crear hoja de ruta
+      </button>
+    }
+  </div>
+
+  <app-tarjetas-resumen [tarjetas]="resumen()" [activa]="pestana()" (elegir)="cambiarPestana($event)" />
+
+  <!-- Pestañas -->
+  <nav class="bg-muted inline-flex w-fit flex-wrap gap-1 rounded-lg p-[3px]" aria-label="Estados de las hojas">
+    @for (p of pestanas; track p.clave) {
+      <button
+        type="button"
+        class="flex h-8 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors"
+        [class]="pestana() === p.clave ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'"
+        [attr.aria-current]="pestana() === p.clave ? 'page' : null"
+        (click)="cambiarPestana(p.clave)"
+      >
+        <ng-icon [name]="p.icono" />
+        {{ p.nombre }}
+        <span hlmBadge [variant]="pestana() === p.clave ? 'default' : 'secondary'" class="tabular-nums">
+          {{ datos()?.conteos?.[p.clave] ?? 0 }}
+        </span>
+      </button>
+    }
+  </nav>
+
+  <!-- Buscar, ordenar y vista -->
+  <div class="bg-card flex flex-wrap items-center gap-2 rounded-xl border p-2 shadow-xs">
+    <form class="relative min-w-52 flex-1" role="search" (submit)="buscar($event)">
+      <ng-icon name="lucideSearch" class="text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2" />
+      <input
+        type="search"
+        maxlength="60"
+        placeholder="Buscar por código, CITE, referencia o tipo y presione Enter…"
+        aria-label="Buscar hojas de ruta"
+        class="border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/40 h-9 w-full rounded-md border bg-transparent ps-8 pe-3 text-sm outline-none focus-visible:ring-3"
+        [value]="texto()"
+        (input)="texto.set($any($event.target).value)"
+      />
+    </form>
+    <button hlmBtn variant="outline" type="button" [hlmDropdownMenuTrigger]="menuOrden" align="end">
+      <ng-icon name="lucideArrowUpDown" />
+      {{ nombreOrden() }}
+    </button>
+    <ng-template #menuOrden>
+      <hlm-dropdown-menu class="w-48">
+        <hlm-dropdown-menu-label>Ordenar por</hlm-dropdown-menu-label>
+        @for (o of ordenes; track o.clave) {
+          <button hlmDropdownMenuItem type="button" (triggered)="ordenar(o.clave)" [class.font-semibold]="orden() === o.clave">
+            {{ o.nombre }}
+          </button>
+        }
+      </hlm-dropdown-menu>
+    </ng-template>
+    <div class="flex rounded-md border p-0.5" role="group" aria-label="Vista">
+      @for (v of vistas; track v.clave) {
+        <button
+          type="button"
+          class="flex size-8 items-center justify-center rounded-sm"
+          [class]="vista() === v.clave ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'"
+          [hlmTooltip]="v.nombre"
+          [attr.aria-label]="v.nombre"
+          [attr.aria-pressed]="vista() === v.clave"
+          (click)="cambiarVista(v.clave)"
+        >
+          <ng-icon [name]="v.icono" />
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (cargando() && !datos()) {
+    <div class="flex flex-col gap-2" aria-busy="true">
+      @for (n of [1, 2, 3]; track n) {
+        <div class="bg-muted h-24 animate-pulse rounded-xl"></div>
+      }
+    </div>
+  } @else if (datos(); as d) {
+    @if (d.hojas.length) {
+      <div [class.opacity-60]="cargando()">
+        @switch (vista()) {
+          @case ('lista') {
+            <div class="flex flex-col gap-3">
+              @for (h of d.hojas; track h.id) {
+                @let t = tono(h);
+                <article class="bg-card flex flex-col overflow-hidden rounded-xl border shadow-xs sm:flex-row">
+                  <div class="flex shrink-0 flex-row items-center gap-3 border-b p-3 sm:w-44 sm:flex-col sm:justify-center sm:border-e sm:border-b-0" [class]="t.panel + ' ' + t.borde">
+                    <a [routerLink]="['/hojas', h.id]" class="rounded-full border px-3 py-1 text-sm font-bold tabular-nums hover:underline" [class]="t.codigo">
+                      {{ h.nroTramite }}
+                    </a>
+                    <span class="text-muted-foreground flex items-center gap-1 text-xs">
+                      <ng-icon name="lucideCalendar" />
+                      {{ h.fechaIngreso | date: 'dd/MM/yy HH:mm' }}
+                    </span>
+                  </div>
+                  <div class="flex min-w-0 flex-1 flex-col gap-3 p-4">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                      <div class="grid min-w-0 gap-1">
+                        <span class="flex flex-wrap items-center gap-1.5">
+                          <span class="text-primary text-xs font-medium">{{ h.tipoTramite }}</span>
+                          @if (h.categoria !== 'rutinario') {
+                            <span hlmBadge [variant]="h.categoria === 'urgente' ? 'destructive' : 'secondary'">{{ categorias[h.categoria] }}</span>
+                          }
+                        </span>
+                        <h3 class="font-semibold uppercase">{{ h.referencia }}</h3>
+                        @if (h.descripcion) {
+                          <p class="text-muted-foreground line-clamp-1 text-sm">{{ h.descripcion }}</p>
+                        }
+                      </div>
+                      <span class="inline-flex h-6 items-center rounded-full border px-2.5 text-xs font-medium" [class]="t.estado">
+                        {{ estados[h.estado] }}
+                      </span>
+                    </div>
+                    <div class="text-muted-foreground flex flex-wrap gap-x-5 gap-y-1 text-xs">
+                      <ng-container *ngTemplateOutlet="tplUbicacion; context: { $implicit: h }" />
+                      <span>CITE: {{ h.cite || '—' }}</span>
+                      <span class="flex items-center gap-1">
+                        <ng-icon name="lucidePaperclip" />
+                        {{ h.archivos }} {{ h.archivos === 1 ? 'archivo' : 'archivos' }}
+                      </span>
+                    </div>
+                    <div class="flex flex-wrap gap-2 border-t pt-3">
+                      <ng-container *ngTemplateOutlet="tplAcciones; context: { $implicit: h }" />
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+
+          @case ('tarjetas') {
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+              @for (h of d.hojas; track h.id) {
+                @let t = tono(h);
+                <article class="bg-card flex flex-col overflow-hidden rounded-xl border shadow-xs">
+                  <div class="h-1.5" [class]="t.barra"></div>
+                  <div class="flex flex-1 flex-col gap-3 p-4" [class]="t.panel">
+                    <div class="flex items-center justify-between gap-2">
+                      <a [routerLink]="['/hojas', h.id]" class="rounded-full border px-3 py-0.5 text-sm font-bold tabular-nums hover:underline" [class]="t.codigo">
+                        {{ h.nroTramite }}
+                      </a>
+                      <span class="inline-flex h-6 items-center rounded-full border px-2.5 text-xs font-medium" [class]="t.estado">
+                        {{ estados[h.estado] }}
+                      </span>
+                    </div>
+                    <span class="text-muted-foreground flex items-center gap-1 text-xs">
+                      <ng-icon name="lucideCalendar" />
+                      {{ h.fechaIngreso | date: 'dd/MM/yy HH:mm' }} · {{ h.tipoTramite }}
+                    </span>
+                    <h3 class="line-clamp-2 text-sm font-semibold uppercase">{{ h.referencia }}</h3>
+                    @if (h.categoria !== 'rutinario') {
+                      <span hlmBadge class="w-fit" [variant]="h.categoria === 'urgente' ? 'destructive' : 'secondary'">{{ categorias[h.categoria] }}</span>
+                    }
+                    <span class="text-muted-foreground text-xs">
+                      <ng-container *ngTemplateOutlet="tplUbicacion; context: { $implicit: h }" />
+                    </span>
+                    <div class="mt-auto flex flex-wrap gap-2 pt-1">
+                      <ng-container *ngTemplateOutlet="tplAcciones; context: { $implicit: h }" />
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+
+          @case ('tabla') {
+            <div class="bg-card overflow-x-auto rounded-xl border shadow-xs">
+              <table class="w-full text-sm">
+                <thead class="bg-muted/50 text-muted-foreground text-xs">
+                  <tr>
+                    <th class="px-3 py-2.5 text-start font-medium">Código</th>
+                    <th class="px-3 py-2.5 text-start font-medium">Tipo</th>
+                    <th class="px-3 py-2.5 text-start font-medium">Referencia</th>
+                    <th class="px-3 py-2.5 text-start font-medium">Estado</th>
+                    <th class="px-3 py-2.5 text-start font-medium">Ubicación</th>
+                    <th class="px-3 py-2.5 text-start font-medium">Ingreso</th>
+                    <th class="px-3 py-2.5 text-end font-medium">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (h of d.hojas; track h.id) {
+                    @let t = tono(h);
+                    <tr class="hover:bg-muted/40 border-t">
+                      <td class="px-3 py-2.5">
+                        <a [routerLink]="['/hojas', h.id]" class="rounded-full border px-2.5 py-0.5 text-xs font-bold whitespace-nowrap tabular-nums hover:underline" [class]="t.codigo">
+                          {{ h.nroTramite }}
+                        </a>
+                      </td>
+                      <td class="px-3 py-2.5">{{ h.tipoTramite }}</td>
+                      <td class="max-w-72 px-3 py-2.5">
+                        <span class="line-clamp-2 uppercase">{{ h.referencia }}</span>
+                        @if (h.categoria !== 'rutinario') {
+                          <span hlmBadge class="mt-1" [variant]="h.categoria === 'urgente' ? 'destructive' : 'secondary'">{{ categorias[h.categoria] }}</span>
+                        }
+                      </td>
+                      <td class="px-3 py-2.5">
+                        <span class="inline-flex h-6 items-center rounded-full border px-2.5 text-xs font-medium whitespace-nowrap" [class]="t.estado">
+                          {{ estados[h.estado] }}
+                        </span>
+                      </td>
+                      <td class="text-muted-foreground max-w-56 px-3 py-2.5 text-xs">
+                        <ng-container *ngTemplateOutlet="tplUbicacion; context: { $implicit: h }" />
+                      </td>
+                      <td class="text-muted-foreground px-3 py-2.5 text-xs whitespace-nowrap">{{ h.fechaIngreso | date: 'dd/MM/yyyy HH:mm' }}</td>
+                      <td class="px-3 py-2.5">
+                        <div class="flex justify-end gap-1.5">
+                          <ng-container *ngTemplateOutlet="tplAcciones; context: { $implicit: h }" />
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Páginas -->
+      <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <span class="text-muted-foreground">
+          Página {{ d.pagina }} de {{ paginas() }} · {{ d.total }} {{ d.total === 1 ? 'hoja' : 'hojas' }}
+        </span>
+        <div class="flex gap-2">
+          <button hlmBtn variant="outline" size="sm" type="button" [disabled]="d.pagina <= 1 || cargando()" (click)="cargar(d.pagina - 1)">
+            <ng-icon name="lucideChevronLeft" />
+            Anterior
+          </button>
+          <button hlmBtn variant="outline" size="sm" type="button" [disabled]="d.pagina >= paginas() || cargando()" (click)="cargar(d.pagina + 1)">
+            Siguiente
+            <ng-icon name="lucideChevronRight" />
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div hlmEmpty class="bg-card rounded-xl border py-12">
+        <div hlmEmptyHeader>
+          <div hlmEmptyMedia variant="icon">
+            <ng-icon [name]="texto() ? 'lucideSearch' : pestanaActual().icono" />
+          </div>
+          <div hlmEmptyTitle>{{ texto() ? 'Ninguna hoja coincide con la búsqueda.' : pestanaActual().vacio }}</div>
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<!-- Botones de cada hoja -->
+<ng-template #tplAcciones let-h>
+  <a hlmBtn variant="outline" size="sm" [routerLink]="['/hojas', h.id]">
+    <ng-icon name="lucideEye" />
+    Ver
+  </a>
+  @if (puedeDerivar(h)) {
+    <a hlmBtn size="sm" [routerLink]="['/derivar', h.id]">
+      <ng-icon name="lucideSend" />
+      Derivar
+    </a>
+  }
+  @if (puedeConcluir(h)) {
+    <button hlmBtn variant="outline" size="sm" type="button" (click)="concluir(h)">Concluir</button>
+  }
+  @if (puedeDesconcluir(h)) {
+    <button hlmBtn variant="outline" size="sm" type="button" (click)="desconcluir(h)">
+      <ng-icon name="lucideRotateCcw" />
+      Desconcluir
+    </button>
+  }
+  @if (puedeRegistrarRetorno(h)) {
+    <button hlmBtn size="sm" type="button" (click)="registrarRetorno(h)">
+      <ng-icon name="lucideUndo2" />
+      Registrar retorno
+    </button>
+  }
+</ng-template>
+
+<!-- Dónde está la hoja: al pasar el mouse o hacer clic muestra quién la tiene -->
+<ng-template #tplUbicacion let-h>
+  <hlm-hover-card>
+    <button
+      hlmHoverCardTrigger
+      [showDelay]="150"
+      [hideDelay]="150"
+      type="button"
+      class="hover:text-foreground flex max-w-full items-center gap-1 text-start underline decoration-dotted underline-offset-4"
+      [attr.aria-label]="'Dónde está la hoja ' + h.nroTramite"
+    >
+      <ng-icon name="lucideMapPin" class="shrink-0" />
+      <span class="truncate">{{ area(h) }}</span>
+    </button>
+
+    <div *hlmHoverCardPortal hlmHoverCardContent class="w-80 p-0">
+      <div class="flex items-center justify-between gap-2 border-b px-4 py-3">
+        <span class="text-sm font-semibold">Dónde está ahora</span>
+        <span class="rounded-full border px-2 py-0.5 text-xs font-bold tabular-nums" [class]="tono(h).codigo">{{ h.nroTramite }}</span>
+      </div>
+
+      @let q = quienTiene(h);
+      @if (q && q.persona; as p) {
+        <div class="px-4 pt-3">
+          <span class="text-muted-foreground text-xs">{{ q.titulo }}</span>
+          <div class="mt-1.5 flex items-center gap-3">
+            <span class="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold">
+              {{ iniciales(p.nombre) }}
+            </span>
+            <div class="grid min-w-0 leading-tight">
+              <span class="font-semibold">{{ p.nombre }}</span>
+              <span class="text-muted-foreground text-xs uppercase">{{ p.cargo }}</span>
+            </div>
+          </div>
+        </div>
+        <dl class="grid gap-2.5 p-4 text-sm">
+          <div class="grid gap-0.5">
+            <dt class="text-muted-foreground text-xs">Unidad</dt>
+            <dd class="flex items-center gap-1.5 font-medium">
+              <ng-icon name="lucideBuilding2" class="text-muted-foreground" />
+              {{ p.unidad }}
+            </dd>
+          </div>
+          <div class="grid gap-0.5">
+            <dt class="text-muted-foreground text-xs">Nro. de celular</dt>
+            <dd class="flex items-center gap-1.5 font-medium">
+              <ng-icon name="lucidePhone" class="text-muted-foreground" />
+              @if (p.celular) {
+                <a class="hover:underline" [href]="'tel:' + p.celular">{{ p.celular }}</a>
+              } @else {
+                <span class="text-muted-foreground font-normal">Sin celular registrado</span>
+              }
+            </dd>
+          </div>
+          @if (h.paso?.origen; as o) {
+            <div class="grid gap-0.5">
+              <dt class="text-muted-foreground text-xs">Se la envió</dt>
+              <dd class="font-medium">
+                {{ o.nombre }}
+                <span class="text-muted-foreground block text-xs font-normal">
+                  {{ o.unidad }} · {{ h.paso.fechaEnvio | date: 'dd/MM/yyyy HH:mm' }}
+                </span>
+              </dd>
+            </div>
+          }
+        </dl>
+      } @else if (h.paso?.externa) {
+        <div class="grid gap-1 p-4 text-sm">
+          <span class="text-muted-foreground text-xs">En una instancia externa</span>
+          <span class="font-semibold">{{ h.paso.externa }}</span>
+          <span class="text-muted-foreground text-xs">Enviada el {{ h.paso.fechaEnvio | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+      } @else {
+        <p class="text-muted-foreground p-4 text-sm">{{ h.ubicacion || 'Despacho' }}</p>
+      }
+    </div>
+  </hlm-hover-card>
+</ng-template>

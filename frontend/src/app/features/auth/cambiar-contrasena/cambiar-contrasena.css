@@ -1,0 +1,10 @@
+main {
+  max-width: 460px;
+  margin: 3rem auto;
+  padding: 0 1.25rem;
+}
+
+small {
+  color: var(--texto-suave);
+  font-weight: 400;
+}

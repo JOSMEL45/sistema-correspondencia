@@ -1,0 +1,285 @@
+.marco {
+  height: 100dvh;
+  --mat-sidenav-content-background-color: var(--fondo);
+  --mat-sidenav-content-text-color: var(--texto);
+  --mat-sidenav-scrim-color: rgb(20 12 30 / 45%);
+}
+
+/* ---------- Menú lateral (morado institucional) ---------- */
+.lateral {
+  --mat-sidenav-container-width: 252px;
+  --mat-sidenav-container-shape: 0;
+  --mat-sidenav-container-divider-color: transparent;
+  --mat-sidenav-container-background-color: light-dark(#5b2a86, #241536);
+  --mat-sidenav-container-text-color: #fff;
+  --mat-sidenav-container-elevation-shadow: none;
+}
+
+.lateral ::ng-deep .mat-drawer-inner-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.1rem 1rem 1rem;
+}
+
+.marca img {
+  flex: none;
+  padding: 3px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.marca div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.marca strong {
+  font-size: 1.05rem;
+}
+
+.marca span {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+/* Franja de aguayo: los colores del escudo de El Alto */
+.aguayo {
+  height: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--magenta) 0 18px,
+    var(--amarillo) 18px 26px,
+    var(--turquesa) 26px 44px,
+    #7b2cbf 44px 52px
+  );
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.9rem 0.6rem;
+}
+
+nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  color: rgb(255 255 255 / 86%);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+nav a .mat-icon {
+  flex: none;
+}
+
+nav a span {
+  flex: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  nav a:hover {
+    background: rgb(255 255 255 / 9%);
+    color: #fff;
+  }
+}
+
+nav a.activo {
+  background: rgb(255 255 255 / 15%);
+  color: #fff;
+  font-weight: 700;
+}
+
+nav a.activo::before {
+  content: '';
+  position: absolute;
+  left: -0.6rem;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--amarillo);
+}
+
+nav a:focus-visible {
+  outline-offset: -2px;
+}
+
+.cuenta {
+  min-width: 1.6rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--amarillo);
+  color: #241a33;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.cuenta.urgente {
+  background: #ff6b6b;
+}
+
+.pie-lateral {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  padding: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+/* ---------- Barra superior ---------- */
+.barra-superior {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 64px;
+  padding: 0.6rem 1.5rem;
+  border-bottom: 1px solid var(--borde);
+  background: var(--papel);
+}
+
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: min(380px, 100%);
+  padding: 0 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--fondo);
+  color: var(--texto-suave);
+}
+
+.buscador:focus-within {
+  border-color: var(--morado);
+}
+
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0;
+  border: 0;
+  background: none;
+  outline: none;
+  color: var(--texto);
+}
+
+.espacio {
+  flex: 1;
+}
+
+.pendientes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.pendientes b {
+  min-width: 1.5rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--morado);
+  color: var(--sobre-morado);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.pendientes.atencion b {
+  background: var(--ambar);
+  color: #241a33;
+}
+
+.pendientes.urgente {
+  border-color: var(--error);
+}
+
+.pendientes.urgente b {
+  background: var(--error);
+  color: var(--papel);
+}
+
+.usuario {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.4rem 0.25rem 0.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .usuario:hover {
+    background: var(--neutro-fondo);
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--morado-claro);
+  color: var(--morado);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.nombre-usuario {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cabecera-menu {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 1rem 0.7rem;
+  border-bottom: 1px solid var(--borde);
+  margin-bottom: 0.3rem;
+}
+
+.cabecera-menu span {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .barra-superior {
+    padding: 0.5rem 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .buscador {
+    order: 5;
+    width: 100%;
+  }
+
+  .nombre-usuario,
+  .texto-pendientes {
+    display: none;
+  }
+}

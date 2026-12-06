@@ -1,0 +1,223 @@
+<main class="pagina">
+  <div class="solo-imprimir membrete">
+    <img src="logo.png" alt="El Alto" width="80" height="67" />
+    <div>
+      <strong>Subalcaldía Distrito 6 – El Alto</strong>
+      <span>
+        {{ pestana() === 'resumen' ? 'Reporte de gestión de correspondencia' : pestana() === 'incumplimientos' ? 'Reporte de incumplimientos de plazos' : 'Historial de acciones (auditoría)' }}
+      </span>
+      <span>Del {{ filtros.controls.desde.value | date: 'dd/MM/yyyy' }} al {{ filtros.controls.hasta.value | date: 'dd/MM/yyyy' }} · {{ nombreUnidad() }}</span>
+    </div>
+  </div>
+
+  <h1 class="no-imprimir">Reportes</h1>
+
+  <nav class="pestanas no-imprimir">
+    <button type="button" [class.activa]="pestana() === 'resumen'" (click)="cambiar('resumen')">Resumen de gestión</button>
+    <button type="button" [class.activa]="pestana() === 'incumplimientos'" (click)="cambiar('incumplimientos')">Incumplimientos</button>
+    @if (opciones()?.verHistorial) {
+      <button type="button" [class.activa]="pestana() === 'historial'" (click)="cambiar('historial')">Historial (auditoría)</button>
+    }
+  </nav>
+
+  <form class="tarjeta formulario no-imprimir" [formGroup]="filtros" (ngSubmit)="generar()">
+    <label>Desde <input type="date" formControlName="desde" /></label>
+    <label>Hasta <input type="date" formControlName="hasta" /></label>
+    @if (pestana() !== 'historial') {
+      <label>
+        Unidad
+        <select formControlName="idUnidad">
+          <option [ngValue]="0">Todas</option>
+          @for (u of opciones()?.unidades ?? []; track u.id) {
+            <option [ngValue]="u.id">{{ u.idPadre ? '— ' : '' }}{{ u.nombre }}</option>
+          }
+        </select>
+      </label>
+    } @else {
+      <div class="subgrupo" [formGroup]="filtrosHistorial">
+        <label>Persona, usuario o código <input formControlName="texto" maxlength="60" /></label>
+        <label>
+          Acción
+          <select formControlName="accion">
+            <option value="">Todas</option>
+            @for (a of opciones()?.acciones ?? []; track a) {
+              <option [value]="a">{{ a }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    }
+    <div class="acciones ancho-completo">
+      <button type="submit" class="boton-principal" [disabled]="cargando()">{{ cargando() ? 'Generando…' : 'Generar' }}</button>
+      <button type="button" class="boton-secundario" (click)="exportar()">Exportar a Excel</button>
+      <button type="button" class="boton-secundario" (click)="imprimir()">Imprimir / PDF</button>
+    </div>
+  </form>
+
+  @if (error()) {
+    <p class="mensaje-error" role="alert">{{ error() }}</p>
+  }
+
+  @switch (pestana()) {
+    @case ('resumen') {
+      @if (resumen(); as r) {
+        <div class="columnas">
+          <section class="tarjeta">
+            <h2>Hojas de ruta por estado ({{ totalHojas() }})</h2>
+            <table>
+              <tbody>
+                @for (e of r.estados; track e.estado) {
+                  <tr>
+                    <td>{{ estados[e.estado] }}</td>
+                    <td class="numero">{{ e.cantidad }}</td>
+                    <td class="barra-celda"><span class="barra" [style.width.%]="(e.cantidad / totalHojas()) * 100"></span></td>
+                  </tr>
+                } @empty {
+                  <tr><td>Sin hojas de ruta en el periodo.</td></tr>
+                }
+              </tbody>
+            </table>
+          </section>
+          <section class="tarjeta">
+            <h2>Hojas de ruta por tipo de trámite</h2>
+            <table>
+              <tbody>
+                @for (t of r.tipos; track t.tipo) {
+                  <tr>
+                    <td>{{ t.tipo }}</td>
+                    <td class="numero">{{ t.cantidad }}</td>
+                    <td class="barra-celda"><span class="barra" [style.width.%]="(t.cantidad / maxTipo()) * 100"></span></td>
+                  </tr>
+                } @empty {
+                  <tr><td>Sin hojas de ruta en el periodo.</td></tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <section class="tarjeta tabla-contenedor">
+          <h2>Desempeño por unidad (hojas recibidas en el periodo)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Unidad</th>
+                <th class="numero">Recibidas</th>
+                <th class="numero">Aceptadas</th>
+                <th class="numero">Rechazadas</th>
+                <th class="numero">Pendientes</th>
+                <th class="numero">Días prom. para aceptar</th>
+                <th class="numero">Días prom. para atender</th>
+                <th class="numero">Con atraso</th>
+                <th class="numero">% a tiempo</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of r.porUnidad; track u.unidad) {
+                <tr>
+                  <td>{{ u.unidad }}</td>
+                  <td class="numero">{{ u.recibidas }}</td>
+                  <td class="numero">{{ u.aceptadas }}</td>
+                  <td class="numero">{{ u.rechazadas }}</td>
+                  <td class="numero">{{ u.pendientes }}</td>
+                  <td class="numero">{{ u.diasPromedioAceptar ?? '—' }}</td>
+                  <td class="numero">{{ u.diasPromedioAtender ?? '—' }}</td>
+                  <td class="numero" [class.rojo]="u.conAtraso > 0">{{ u.conAtraso }}</td>
+                  <td class="numero">{{ u.porcentajeATiempo | number: '1.0-1' }} %</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="9">Sin derivaciones en el periodo.</td></tr>
+              }
+            </tbody>
+          </table>
+          <p class="nota">Tiempos en días hábiles (lunes a viernes, sin feriados).</p>
+        </section>
+      }
+    }
+
+    @case ('incumplimientos') {
+      @if (incumplimientos(); as filas) {
+        <section class="tarjeta tabla-contenedor">
+          <h2>Pasos con plazo incumplido ({{ filas.length }})</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>De</th>
+                <th>Para</th>
+                <th>Derivada</th>
+                <th>Aceptada</th>
+                <th>Atraso para aceptar</th>
+                <th>Cerrada</th>
+                <th>Atraso para atender</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (i of filas; track i.nroTramite + '-' + i.nroPaso) {
+                <tr>
+                  <td><a [routerLink]="['/hojas', i.idHoja]"><strong>{{ i.nroTramite }}</strong></a><small>Paso {{ i.nroPaso }}</small></td>
+                  <td>{{ i.de }}<small>{{ i.unidadOrigen }}</small></td>
+                  <td>{{ i.para }}<small>{{ i.unidadDestino }}</small></td>
+                  <td>{{ i.fechaEnvio | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td>{{ i.fechaRespuesta ? (i.fechaRespuesta | date: 'dd/MM/yyyy HH:mm') : 'Sin recepción' }}</td>
+                  <td class="rojo">{{ i.atrasoAceptacion > 0 ? duracion(i.atrasoAceptacion) : '—' }}</td>
+                  <td>{{ i.fechaCierre ? (i.fechaCierre | date: 'dd/MM/yyyy HH:mm') : 'En curso' }}</td>
+                  <td class="rojo">{{ i.atrasoAtencion > 0 ? duracion(i.atrasoAtencion) : '—' }}</td>
+                  <td>{{ estadosPaso[i.estado] }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="9">No hubo incumplimientos de plazo en el periodo. ✔</td></tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
+    }
+
+    @case ('historial') {
+      @if (historial(); as h) {
+        <section class="tarjeta tabla-contenedor">
+          <h2>Acciones registradas ({{ h.total }})</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha y hora</th>
+                <th>Persona</th>
+                <th>Acción</th>
+                <th>Hoja de ruta</th>
+                <th>Detalle</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of h.filas; track f.id) {
+                <tr>
+                  <td>{{ f.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+                  <td>{{ f.persona ?? 'Sistema' }}<small>{{ f.usuario }} · {{ f.unidad }}</small></td>
+                  <td>{{ f.accion }}</td>
+                  <td>
+                    @if (f.idHoja) {
+                      <a [routerLink]="['/hojas', f.idHoja]">{{ f.nroTramite }}</a>
+                    } @else {
+                      —
+                    }
+                  </td>
+                  <td class="detalle">{{ detalle(f) }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5">Sin acciones en el periodo.</td></tr>
+              }
+            </tbody>
+          </table>
+        </section>
+        <div class="acciones paginacion">
+          <button type="button" class="boton-secundario" [disabled]="h.pagina <= 1" (click)="generar(h.pagina - 1)">Anterior</button>
+          <span>Página {{ h.pagina }} de {{ paginasHistorial() }}</span>
+          <button type="button" class="boton-secundario" [disabled]="h.pagina >= paginasHistorial()" (click)="generar(h.pagina + 1)">Siguiente</button>
+        </div>
+      }
+    }
+  }
+
+  <p class="solo-imprimir pie">Generado el {{ generadoEl() | date: 'dd/MM/yyyy HH:mm' }} · Sistema de Control de Correspondencia SADM-6</p>
+</main>

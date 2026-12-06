@@ -1,0 +1,51 @@
+// Tema de Angular Material: colores de la Subalcaldía, letra legible y modo día / noche.
+// light-dark(día, noche) elige el color según el modo activo (clase "oscuro" en <html>).
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$violet-palette,
+        tertiary: mat.$magenta-palette,
+        theme-type: color-scheme,
+      ),
+      typography: (
+        plain-family: 'Atkinson Hyperlegible Next Variable',
+        brand-family: 'Atkinson Hyperlegible Next Variable',
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
+      density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: light-dark(#5b2a86, #d3b4f0),
+      on-primary: light-dark(#ffffff, #2a0d45),
+      primary-container: light-dark(#efe7f7, #42206a),
+      on-primary-container: light-dark(#2e0b4f, #f1e6fb),
+      surface: light-dark(#ffffff, #1f1c27),
+      on-surface: light-dark(#241a33, #ece8f2),
+      on-surface-variant: light-dark(#5a5f6e, #b3aec0),
+      surface-container-lowest: light-dark(#ffffff, #16141c),
+      surface-container-low: light-dark(#fafbfd, #1c1a23),
+      surface-container: light-dark(#f4f5f8, #221f2b),
+      surface-container-high: light-dark(#ffffff, #282432),
+      surface-container-highest: light-dark(#eceef3, #2f2b39),
+      outline: light-dark(#8e93a1, #847e92),
+      outline-variant: light-dark(#dcdfe6, #3a3545),
+      error: light-dark(#c62828, #ff8a80),
+      corner-large: 16px,
+      corner-medium: 12px,
+    )
+  );
+}
+
+html.oscuro {
+  color-scheme: dark;
+}

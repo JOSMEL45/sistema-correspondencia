@@ -1,0 +1,85 @@
+<main class="pagina">
+  <div class="encabezado">
+    <h1>{{ titulo() }}</h1>
+    <a class="boton-principal" routerLink="/usuarios/nuevo">+ Registrar</a>
+  </div>
+
+  <form class="acciones" [formGroup]="busqueda" (ngSubmit)="buscar()">
+    <input class="entrada buscador" formControlName="texto" placeholder="Nombre, usuario, carnet o cargo" maxlength="60" />
+    <button type="submit" class="boton-secundario">Buscar</button>
+  </form>
+
+  @if (error()) {
+    <p class="mensaje-error" role="alert">{{ error() }}</p>
+  }
+  @if (exito()) {
+    <p class="mensaje-exito" role="status">{{ exito() }}</p>
+  }
+
+  @if (restableciendo(); as u) {
+    <section class="tarjeta">
+      <h2>Restablecer contraseña de {{ u.nombres }} {{ u.apellidos }}</h2>
+      <form class="formulario" [formGroup]="clave" (ngSubmit)="guardarClave()">
+        <label>Contraseña temporal <input type="password" formControlName="contrasena" autocomplete="new-password" maxlength="72" /></label>
+        <label>Repita la contraseña <input type="password" formControlName="repetir" autocomplete="new-password" maxlength="72" /></label>
+        <div class="acciones ancho-completo">
+          <button type="submit" class="boton-principal">Guardar</button>
+          <button type="button" class="boton-secundario" (click)="restableciendo.set(null)">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (datos(); as d) {
+    <section class="tarjeta tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Carnet</th>
+            <th>Contacto</th>
+            <th>Cargo y unidad</th>
+            <th>Usuario</th>
+            <th>Habilitado desde</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of d.usuarios; track u.id) {
+            <tr [class.inactivo]="!u.activo">
+              <td>{{ u.apellidos }} {{ u.nombres }}<small>{{ u.sexo === 'F' ? 'Femenino' : u.sexo === 'M' ? 'Masculino' : '' }}</small></td>
+              <td>{{ u.ci }} {{ u.ciExpedido }}</td>
+              <td>{{ u.celular || '—' }}<small>{{ u.correo }}</small></td>
+              <td>{{ u.cargo }}<small>{{ u.unidad }}</small></td>
+              <td>{{ u.nombreUsuario }}<small>{{ nombreRol(u.rol) }}</small></td>
+              <td>{{ u.fechaHabilitacion | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ u.activo ? 'Habilitado' : 'Deshabilitado' }}</td>
+              <td>
+                <div class="acciones">
+                  <a class="boton-secundario" [routerLink]="['/usuarios', u.id]">Modificar</a>
+                  @if (u.id !== yo()?.id) {
+                    <button type="button" class="boton-secundario" (click)="cambiarEstado(u)">
+                      {{ u.activo ? 'Deshabilitar' : 'Habilitar' }}
+                    </button>
+                    <button type="button" class="boton-secundario" (click)="abrirRestablecer(u)">Restablecer contraseña</button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8">No hay usuarios para mostrar.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <div class="acciones paginacion">
+      <button type="button" class="boton-secundario" [disabled]="d.pagina <= 1" (click)="cargar(d.pagina - 1)">Anterior</button>
+      <span>Página {{ d.pagina }} de {{ paginas() }} · {{ d.total }} en total</span>
+      <button type="button" class="boton-secundario" [disabled]="d.pagina >= paginas()" (click)="cargar(d.pagina + 1)">Siguiente</button>
+    </div>
+  }
+</main>

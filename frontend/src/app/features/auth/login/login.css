@@ -1,0 +1,149 @@
+.pantalla {
+  display: grid;
+  grid-template-columns: minmax(360px, 1fr) 1.1fr;
+  min-height: 100vh;
+}
+
+.acceso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.contenido {
+  width: 100%;
+  max-width: 400px;
+}
+
+.logo {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.institucion {
+  margin: 0 0 1.25rem;
+  color: var(--morado);
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.suave,
+.ayuda {
+  color: var(--texto-suave);
+}
+
+.ayuda {
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.5rem;
+}
+
+label {
+  margin-bottom: 0.4rem;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.campo {
+  display: flex;
+  margin-bottom: 1.1rem;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--papel);
+}
+
+.campo:focus-within {
+  border-color: var(--morado);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  background: transparent;
+}
+
+.ver {
+  border: 0;
+  background: transparent;
+  padding: 0 1rem;
+  color: var(--morado);
+}
+
+.mensaje {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: var(--mal-fondo);
+  color: var(--error);
+}
+
+.presentacion {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem clamp(2rem, 5vw, 5rem);
+  background-color: var(--morado-fijo);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 7%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 7%) 1px, transparent 1px);
+  background-size: 52px 52px;
+  color: #fff;
+}
+
+h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.1;
+}
+
+em {
+  display: block;
+  color: var(--crema);
+}
+
+.presentacion p {
+  max-width: 30rem;
+  line-height: 1.6;
+}
+
+ul {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  margin-bottom: 1rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--crema);
+}
+
+li strong {
+  display: block;
+}
+
+@media (max-width: 800px) {
+  .pantalla {
+    grid-template-columns: 1fr;
+  }
+
+  .presentacion {
+    display: none;
+  }
+}

@@ -1,0 +1,113 @@
+.ayuda {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.grupo {
+  margin-top: 1.5rem;
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+/* Tarjeta de colores: el color de la tarjeta indica la urgencia */
+.carta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+}
+
+.carta.rojo {
+  background: rgb(220 38 38 / 0.1);
+  border-color: #dc2626;
+}
+
+.carta.amarillo {
+  background: rgb(234 179 8 / 0.16);
+  border-color: #eab308;
+}
+
+.carta.verde {
+  background: rgb(22 163 74 / 0.1);
+  border-color: #16a34a;
+}
+
+.carta header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.codigo {
+  font-size: 1.05rem;
+}
+
+.referencia {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.carta dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.carta dt {
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+}
+
+.carta dd {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.carta dd small {
+  display: block;
+  color: var(--texto-suave);
+}
+
+.carta .boton-secundario {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.semaforo {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.semaforo.rojo {
+  background: #dc2626;
+  color: #fff;
+}
+
+.semaforo.amarillo {
+  background: #eab308;
+  color: #422006;
+}
+
+.semaforo.verde {
+  background: #16a34a;
+  color: #fff;
+}

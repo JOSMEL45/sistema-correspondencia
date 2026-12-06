@@ -1,0 +1,66 @@
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0;
+  border-bottom: 2px solid var(--borde);
+}
+
+.pestanas button {
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+}
+
+.pestanas button.activa {
+  background: var(--morado);
+  color: var(--sobre-morado);
+}
+
+.contador {
+  margin-left: 0.3rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 10%);
+  font-size: 0.8rem;
+}
+
+.buscador {
+  width: min(360px, 100%);
+}
+
+.descripcion {
+  max-width: 220px;
+}
+
+.categoria {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: var(--neutro-fondo);
+}
+
+.categoria.urgente {
+  background: var(--mal-fondo);
+  color: var(--error);
+}
+
+.categoria.prioritario {
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
+}
+
+.paginacion {
+  margin: 1rem 0 2rem;
+}
+
+.motivo {
+  width: 100%;
+  margin-bottom: 0.8rem;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}

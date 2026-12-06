@@ -1,0 +1,492 @@
+/* ==========================================================================
+   Estilos generales: Tailwind CSS v4 + spartan/ui (shadcn para Angular)
+   Modo noche: clase "dark" en <html>
+   ========================================================================== */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+
+/* ---------- Colores del tema (morado institucional de la Subalcaldía) ---------- */
+:root {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius: 0.625rem;
+
+  --background: oklch(0.975 0.004 286);
+  --foreground: oklch(0.21 0.03 300);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.03 300);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.03 300);
+  --primary: oklch(0.45 0.2 302);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.955 0.012 300);
+  --secondary-foreground: oklch(0.3 0.08 302);
+  --muted: oklch(0.96 0.005 286);
+  --muted-foreground: oklch(0.52 0.02 286);
+  --accent: oklch(0.95 0.02 302);
+  --accent-foreground: oklch(0.3 0.1 302);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.91 0.006 286);
+  --input: oklch(0.9 0.006 286);
+  --ring: oklch(0.55 0.18 302);
+
+  --success: oklch(0.55 0.14 150);
+  --warning: oklch(0.68 0.16 70);
+  --info: oklch(0.55 0.12 220);
+
+  --chart-1: oklch(0.45 0.2 302);
+  --chart-2: oklch(0.6 0.17 330);
+  --chart-3: oklch(0.6 0.12 195);
+  --chart-4: oklch(0.78 0.15 85);
+  --chart-5: oklch(0.55 0.14 150);
+
+  /* Menú lateral oscuro, igual en día y noche */
+  --sidebar: oklch(0.19 0.045 295);
+  --sidebar-foreground: oklch(0.9 0.015 300);
+  --sidebar-primary: oklch(0.5 0.22 302);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.47 0.21 302);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.28 0.04 295);
+  --sidebar-ring: oklch(0.6 0.18 302);
+}
+
+.dark {
+  --background: oklch(0.16 0.012 295);
+  --foreground: oklch(0.96 0.005 300);
+  --card: oklch(0.205 0.016 295);
+  --card-foreground: oklch(0.96 0.005 300);
+  --popover: oklch(0.225 0.018 295);
+  --popover-foreground: oklch(0.96 0.005 300);
+  --primary: oklch(0.72 0.15 305);
+  --primary-foreground: oklch(0.2 0.06 300);
+  --secondary: oklch(0.27 0.03 300);
+  --secondary-foreground: oklch(0.95 0.01 300);
+  --muted: oklch(0.26 0.015 295);
+  --muted-foreground: oklch(0.7 0.02 295);
+  --accent: oklch(0.29 0.04 302);
+  --accent-foreground: oklch(0.95 0.01 300);
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.65 0.15 305);
+
+  --success: oklch(0.75 0.14 150);
+  --warning: oklch(0.82 0.14 80);
+  --info: oklch(0.75 0.1 220);
+
+  --sidebar: oklch(0.13 0.025 295);
+  --sidebar-border: oklch(1 0 0 / 8%);
+}
+
+@theme inline {
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+}
+
+/* ---------- Variables antiguas: las pantallas que aún no se rediseñan las usan ---------- */
+:root {
+  --morado: var(--primary);
+  --morado-oscuro: color-mix(in oklch, var(--primary), black 15%);
+  --morado-claro: color-mix(in oklch, var(--primary) 12%, var(--card));
+  --morado-fijo: #5b2a86;
+  --sobre-morado: var(--primary-foreground);
+  --crema: #f7ecc9;
+  --fondo: var(--background);
+  --papel: var(--card);
+  --papel-suave: var(--muted);
+  --texto: var(--foreground);
+  --texto-suave: var(--muted-foreground);
+  --borde: var(--border);
+  --error: var(--destructive);
+  --ok: var(--success);
+  --ok-fondo: color-mix(in oklch, var(--success) 14%, var(--card));
+  --ok-texto: color-mix(in oklch, var(--success), var(--foreground) 30%);
+  --ambar: var(--warning);
+  --aviso-fondo: color-mix(in oklch, var(--warning) 18%, var(--card));
+  --aviso-texto: color-mix(in oklch, var(--warning), var(--foreground) 45%);
+  --mal-fondo: color-mix(in oklch, var(--destructive) 12%, var(--card));
+  --neutro-fondo: var(--muted);
+  --magenta: #d81b72;
+  --amarillo: #f2b705;
+  --turquesa: #0a9396;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Títulos de las pantallas antiguas */
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.35rem;
+  }
+
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Clases de las pantallas antiguas (se irán reemplazando) ---------- */
+@layer components {
+  .pagina {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 3rem;
+  }
+
+  .encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .intro {
+    margin: 0 0 1.25rem;
+    color: var(--muted-foreground);
+  }
+
+  .tarjeta {
+    margin-top: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 1.4);
+    background: var(--card);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+  }
+
+  .tarjeta h2 {
+    margin: 1.25rem 0 0.75rem;
+  }
+
+  .tarjeta h2:first-child {
+    margin-top: 0;
+  }
+
+  .boton-principal,
+  .boton-secundario,
+  .boton-peligro {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 2.25rem;
+    padding: 0 0.9rem;
+    border: 1px solid transparent;
+    border-radius: calc(var(--radius) * 0.8);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 150ms ease, transform 120ms var(--ease-out);
+  }
+
+  .boton-principal:active:not(:disabled),
+  .boton-secundario:active:not(:disabled),
+  .boton-peligro:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .boton-principal {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .boton-principal:hover:not(:disabled) {
+    background: color-mix(in oklch, var(--primary) 85%, transparent);
+  }
+
+  .boton-secundario {
+    border-color: var(--border);
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  }
+
+  .boton-secundario:hover:not(:disabled) {
+    background: var(--muted);
+  }
+
+  .boton-peligro {
+    background: color-mix(in oklch, var(--destructive) 12%, transparent);
+    color: var(--destructive);
+  }
+
+  .boton-principal:disabled,
+  .boton-secundario:disabled,
+  .boton-peligro:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .formulario {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+  }
+
+  .formulario label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .formulario input,
+  .formulario select,
+  .entrada {
+    min-height: 2.25rem;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--input);
+    border-radius: calc(var(--radius) * 0.8);
+    background: transparent;
+    font-size: 0.875rem;
+    font-weight: 400;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+  }
+
+  .formulario select option {
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+
+  .formulario input:focus,
+  .formulario select:focus,
+  .entrada:focus {
+    border-color: var(--ring);
+    outline: 3px solid color-mix(in oklch, var(--ring) 30%, transparent);
+    outline-offset: 0;
+  }
+
+  .formulario input.ng-invalid.ng-touched,
+  .formulario select.ng-invalid.ng-touched {
+    border-color: var(--destructive);
+  }
+
+  textarea.entrada {
+    resize: vertical;
+  }
+
+  .botones {
+    margin-top: 1.25rem;
+  }
+
+  .ancho-completo {
+    grid-column: 1 / -1;
+  }
+
+  .mensaje-error,
+  .mensaje-exito {
+    margin: 1rem 0 0;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+  }
+
+  .mensaje-error {
+    background: var(--mal-fondo);
+    color: var(--destructive);
+  }
+
+  .mensaje-exito {
+    background: var(--ok-fondo);
+    color: var(--ok-texto);
+  }
+
+  .tabla-contenedor {
+    overflow-x: auto;
+  }
+
+  .pagina table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .pagina th,
+  .pagina td {
+    padding: 0.65rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .pagina th {
+    color: var(--muted-foreground);
+    font-weight: 500;
+  }
+
+  .pagina td small {
+    display: block;
+    color: var(--muted-foreground);
+  }
+
+  .segmentos {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    margin-bottom: 1rem;
+    border-radius: var(--radius);
+    background: var(--muted);
+  }
+
+  .segmentos button {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.35rem 0.8rem;
+    border-radius: calc(var(--radius) * 0.8);
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .segmentos button.activa {
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
+  }
+
+  .vacio {
+    display: grid;
+    place-items: center;
+    gap: 0.4rem;
+    padding: 2.5rem 1rem;
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---------- Impresión (Imprimir / Guardar PDF) ---------- */
+.solo-imprimir {
+  display: none;
+}
+
+@page {
+  size: A4 landscape;
+  margin: 12mm;
+
+  @bottom-right {
+    content: 'Página ' counter(page) ' de ' counter(pages);
+    font-size: 9pt;
+  }
+}
+
+@media print {
+  html,
+  html.dark {
+    color-scheme: light;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 10pt;
+  }
+
+  hlm-sidebar,
+  .barra-superior,
+  .no-imprimir,
+  .acciones,
+  button {
+    display: none !important;
+  }
+
+  .solo-imprimir {
+    display: flex;
+  }
+
+  p.solo-imprimir {
+    display: block;
+  }
+
+  table.solo-imprimir {
+    display: table;
+  }
+
+  .pagina {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tarjeta {
+    padding: 0.4rem 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  table {
+    font-size: 8.5pt;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

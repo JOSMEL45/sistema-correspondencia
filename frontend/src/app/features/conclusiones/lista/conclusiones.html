@@ -1,0 +1,105 @@
+<main class="pagina">
+  <h1>{{ titulo() }}</h1>
+
+  <nav class="pestanas">
+    @for (p of pestanas(); track p) {
+      <button type="button" [class.activa]="pestana() === p" (click)="cambiarPestana(p)">
+        {{ nombres[p] }}
+        <span class="contador">{{ datos()?.conteos?.[p] ?? 0 }}</span>
+      </button>
+    }
+  </nav>
+
+  @if (error()) {
+    <p class="mensaje-error" role="alert">{{ error() }}</p>
+  }
+  @if (exito()) {
+    <p class="mensaje-exito" role="status">{{ exito() }}</p>
+  }
+
+  @if (archivando(); as a) {
+    <section class="tarjeta">
+      <h2>Archivar la hoja {{ a.nroTramite }}</h2>
+      <p>El código interno de archivo es el número de trámite: <strong>{{ a.nroTramite }}</strong>.</p>
+      <form class="formulario" [formGroup]="formArchivo" (ngSubmit)="archivar()">
+        <label>Cantidad de fojas <input type="number" formControlName="fojas" min="1" /></label>
+        <label class="ancho-completo">
+          Observación (opcional)
+          <textarea class="entrada" formControlName="observacion" rows="2" maxlength="1000"></textarea>
+        </label>
+        <div class="acciones ancho-completo">
+          <button type="submit" class="boton-principal">Confirmar archivo</button>
+          <button type="button" class="boton-secundario" (click)="archivando.set(null)">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (datos(); as d) {
+    <section class="tarjeta tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Referencia</th>
+            <th>Descripción</th>
+            <th>Motivo de conclusión</th>
+            <th>Concluido por</th>
+            <th>Fecha</th>
+            @if (pestana() === 'archivados' || pestana() === 'concluidos') {
+              <th>Archivo</th>
+            }
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of d.filas; track f.idHoja) {
+            <tr>
+              <td><strong>{{ f.nroTramite }}</strong><small>{{ f.tipoTramite }}</small></td>
+              <td>{{ f.referencia }}</td>
+              <td>{{ f.descripcion || '—' }}</td>
+              <td>{{ f.motivo }}</td>
+              <td>{{ f.concluidoPor }}</td>
+              <td>
+                {{ f.fechaConclusion | date: 'dd/MM/yyyy HH:mm' }}
+                @if (f.enviadoPor) {
+                  <small>Enviada a Archivo por {{ f.enviadoPor }}, {{ f.fechaEnvioArchivo | date: 'dd/MM/yyyy HH:mm' }}</small>
+                }
+              </td>
+              @if (pestana() === 'archivados' || pestana() === 'concluidos') {
+                <td>
+                  @if (f.fojas) {
+                    {{ f.fojas }} fojas
+                    <small>{{ f.fechaArchivo | date: 'dd/MM/yyyy HH:mm' }} · {{ f.archivista }}</small>
+                    @if (f.observacionArchivo) {
+                      <small>{{ f.observacionArchivo }}</small>
+                    }
+                  } @else if (f.enviadoPor) {
+                    Enviada a Archivo, pendiente de archivar
+                  } @else {
+                    En Despacho, por verificar
+                  }
+                </td>
+              }
+              <td>
+                <div class="acciones">
+                  <a class="boton-secundario" [routerLink]="['/hojas', f.idHoja]">Ver historial</a>
+                  @if (pestana() === 'por_archivar') {
+                    <button type="button" class="boton-secundario" (click)="abrirArchivo(f)">Archivar</button>
+                  }
+                  @if (esArchivista()) {
+                    <a class="boton-secundario" [routerLink]="['/desconcluir', f.idHoja]">Desconcluir</a>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8">No hay hojas de ruta en esta pestaña.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+</main>

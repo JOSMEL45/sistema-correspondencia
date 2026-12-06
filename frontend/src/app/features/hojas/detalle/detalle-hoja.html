@@ -1,0 +1,536 @@
+<main class="pagina flex flex-col gap-5">
+  <div class="no-imprimir flex items-center justify-between gap-3">
+    <a hlmBtn variant="ghost" size="sm" [routerLink]="volver()">
+      <ng-icon name="lucideArrowLeft" />
+      Volver
+    </a>
+  </div>
+
+  @if (exito()) {
+    <p class="mensaje-exito no-imprimir" role="status">{{ exito() }}</p>
+  }
+  @if (error()) {
+    <p class="mensaje-error no-imprimir" role="alert">{{ error() }}</p>
+  }
+
+  @if (hoja(); as h) {
+    <!-- Encabezado del reporte impreso -->
+    <div class="solo-imprimir membrete">
+      <img src="logo.png" alt="El Alto" width="80" height="67" />
+      <div>
+        <strong>Subalcaldía Distrito 6 – El Alto</strong>
+        <span>Seguimiento de correspondencia</span>
+      </div>
+    </div>
+
+    <!-- Datos de la hoja -->
+    <div class="grid items-start gap-5 lg:grid-cols-[2fr_1fr]">
+      <section hlmCard>
+        <div hlmCardHeader>
+          <p class="text-muted-foreground text-xs font-medium">Hoja de ruta</p>
+          <h1 class="text-3xl font-semibold tracking-tight tabular-nums">{{ h.nroTramite }}</h1>
+          <div hlmCardAction class="flex flex-wrap gap-1.5">
+            <span class="inline-flex h-6 items-center rounded-full border px-2.5 text-xs font-medium" [class]="tonoPaso[h.estado === 'en_curso' ? 'recibida' : h.estado === 'creada' ? 'derivada' : h.estado === 'anulada' ? 'rechazada' : 'atendida']">
+              {{ estados[h.estado] }}
+            </span>
+            @if (h.categoria !== 'rutinario') {
+              <span hlmBadge [variant]="h.categoria === 'urgente' ? 'destructive' : 'secondary'">{{ categorias[h.categoria] }}</span>
+            }
+          </div>
+        </div>
+        <div hlmCardContent class="grid gap-5">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <p class="text-muted-foreground text-xs font-medium">Tipo de trámite</p>
+              <p class="font-medium">{{ h.tipoTramite }}</p>
+            </div>
+            <div>
+              <p class="text-muted-foreground text-xs font-medium">CITE</p>
+              <p class="font-medium">{{ h.cite || '—' }}</p>
+            </div>
+            <div class="sm:col-span-2">
+              <p class="text-muted-foreground text-xs font-medium">Referencia</p>
+              <p class="font-medium">{{ h.referencia }}</p>
+            </div>
+            @if (h.descripcion) {
+              <div class="sm:col-span-2">
+                <p class="text-muted-foreground text-xs font-medium">Descripción</p>
+                <p>{{ h.descripcion }}</p>
+              </div>
+            }
+            @if (h.observacion) {
+              <div class="sm:col-span-2">
+                <p class="text-muted-foreground text-xs font-medium">Observación</p>
+                <p>{{ h.observacion }}</p>
+              </div>
+            }
+            @if (h.motivoAnulacion) {
+              <div class="sm:col-span-2">
+                <p class="text-destructive text-xs font-medium">Motivo de anulación</p>
+                <p>{{ h.motivoAnulacion }}</p>
+              </div>
+            }
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 border-t pt-4">
+            <div class="flex items-center gap-3">
+              <span class="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold">
+                {{ iniciales(h.remitenteNombre) }}
+              </span>
+              <div class="grid leading-tight">
+                <span class="text-muted-foreground text-xs">Remitente</span>
+                <span class="font-semibold">{{ h.remitenteNombre }}</span>
+                <span class="text-muted-foreground text-xs uppercase">{{ h.remitenteCargo }}</span>
+                <span class="text-muted-foreground flex items-center gap-1 text-xs">
+                  <ng-icon name="lucideBuilding2" />
+                  {{ h.remitenteDependencia }}{{ h.remitenteContacto ? ' · ' + h.remitenteContacto : '' }}
+                </span>
+              </div>
+            </div>
+            <div class="text-end">
+              <p class="text-muted-foreground text-xs">Fecha de ingreso</p>
+              <p class="font-semibold">{{ h.fechaIngreso | date: 'd MMM y' }}</p>
+              <p class="text-muted-foreground text-xs">{{ h.fechaIngreso | date: 'HH:mm' }}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      @if (ubicacion(); as u) {
+        <app-ubicacion [ubicacion]="u" />
+      }
+    </div>
+
+    <!-- Seguimiento, documentos y adjuntos -->
+    <section hlmCard>
+      <div class="no-imprimir flex flex-wrap items-center justify-between gap-3 border-b px-6">
+        <nav class="-mb-px flex gap-1" aria-label="Secciones de la hoja">
+          @for (t of secciones(); track t.clave) {
+            <button
+              type="button"
+              class="flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium transition-colors"
+              [class]="pestana() === t.clave ? 'border-primary text-primary' : 'text-muted-foreground hover:text-foreground border-transparent'"
+              (click)="pestana.set(t.clave)"
+            >
+              <ng-icon [name]="t.icono" />
+              {{ t.nombre }}
+              <span class="bg-muted text-muted-foreground rounded-full px-1.5 text-xs tabular-nums">{{ t.n }}</span>
+            </button>
+          }
+        </nav>
+        @if (pestana() === 'seguimiento') {
+          <div class="bg-muted flex rounded-lg p-[3px]">
+            <button
+              type="button"
+              class="flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium"
+              [class]="vista() === 'tarjetas' ? 'bg-background shadow-sm' : 'text-muted-foreground'"
+              (click)="vista.set('tarjetas')"
+            >
+              <ng-icon name="lucideList" />
+              Tarjetas
+            </button>
+            <button
+              type="button"
+              class="flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium"
+              [class]="vista() === 'tabla' ? 'bg-background shadow-sm' : 'text-muted-foreground'"
+              (click)="vista.set('tabla')"
+            >
+              <ng-icon name="lucideTable" />
+              Tabla
+            </button>
+          </div>
+        }
+      </div>
+
+      <div hlmCardContent>
+        @switch (pestana()) {
+          @case ('seguimiento') {
+            <div class="no-imprimir mb-4 flex flex-wrap gap-2">
+              <button hlmBtn variant="outline" size="sm" type="button" (click)="imprimir()">
+                <ng-icon name="lucidePrinter" />
+                Imprimir
+              </button>
+              @if (adjuntos().length && !fotos()) {
+                <button hlmBtn variant="outline" size="sm" type="button" [disabled]="cargandoFotos()" (click)="mostrarFotos()">
+                  <ng-icon name="lucideImage" />
+                  {{ cargandoFotos() ? 'Cargando…' : 'Mostrar fotos' }}
+                </button>
+              }
+            </div>
+
+            <!-- Historial en tarjetas (pantalla) -->
+            @if (vista() === 'tarjetas') {
+              <ol class="no-imprimir relative flex flex-col">
+                <!-- Creación -->
+                <li class="relative flex gap-4 pb-2">
+                  <div class="flex flex-col items-center">
+                    <span class="border-primary bg-primary/10 text-primary z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2">
+                      <ng-icon name="lucideFilePlus" />
+                    </span>
+                    @if (pasos().length) {
+                      <span class="bg-border w-0.5 flex-1"></span>
+                    }
+                  </div>
+                  <div class="flex flex-1 flex-wrap items-start justify-between gap-2 pb-4">
+                    <div class="grid">
+                      <span class="text-muted-foreground text-xs font-semibold tracking-wide">CREACIÓN DE LA HOJA DE RUTA</span>
+                      <span class="font-semibold">{{ h.creadoPor }}</span>
+                      <span class="text-muted-foreground flex items-center gap-1 text-xs">
+                        <ng-icon name="lucideBuilding2" />
+                        {{ h.oficina }}
+                      </span>
+                    </div>
+                    <span class="text-muted-foreground text-sm">{{ h.fechaIngreso | date: 'd MMM y · HH:mm' }}</span>
+                  </div>
+                </li>
+
+                @for (p of pasos(); track p.id; let i = $index; let ultimo = $last) {
+                  @let espera = i === 0 ? antesDelPrimero() : p.desdeAnterior;
+                  <li class="relative flex gap-4">
+                    <div class="flex flex-col items-center">
+                      @if (espera !== null) {
+                        <span class="bg-border h-7 w-0.5"></span>
+                      }
+                      <span
+                        class="z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold tabular-nums"
+                        [class]="
+                          p.estado === 'rechazada'
+                            ? 'border-destructive bg-destructive/10 text-destructive'
+                            : p.estado === 'derivada'
+                              ? 'border-warning bg-warning/15 text-[#8a5a00] dark:text-warning'
+                              : 'border-primary bg-card text-primary'
+                        "
+                      >
+                        {{ p.nroPaso }}
+                      </span>
+                      @if (!ultimo || h.conclusiones.length) {
+                        <span class="bg-border w-0.5 flex-1"></span>
+                      }
+                    </div>
+
+                    <div class="flex min-w-0 flex-1 flex-col pb-5">
+                      @if (espera !== null) {
+                        <span class="bg-muted text-muted-foreground mb-2 w-fit rounded-full border px-2.5 py-0.5 text-xs">
+                          {{ duracion(espera) }} después
+                        </span>
+                      }
+                      <article
+                        class="bg-card overflow-hidden rounded-xl border shadow-xs"
+                        [class.border-primary]="ultimo && p.estado !== 'atendida'"
+                      >
+                        <div class="grid gap-4 p-4 md:grid-cols-[1fr_auto_1fr] md:items-start">
+                          <!-- De -->
+                          <div class="flex min-w-0 gap-3">
+                            <span class="bg-muted flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
+                              {{ iniciales(p.remitente?.nombre) }}
+                            </span>
+                            <div class="grid min-w-0 leading-tight">
+                              <span class="truncate font-semibold">{{ p.remitente?.nombre }}</span>
+                              <span class="text-muted-foreground truncate text-xs uppercase">{{ p.remitente?.cargo }}</span>
+                              <span class="text-muted-foreground truncate text-xs uppercase">{{ p.remitente?.unidad }}</span>
+                              <span class="text-muted-foreground mt-1 text-xs">Enviada {{ p.fechaEnvio | date: 'd MMM y · HH:mm' }}</span>
+                            </div>
+                          </div>
+
+                          <ng-icon name="lucideArrowRight" class="text-primary hidden self-center text-lg md:block" />
+
+                          <!-- Para -->
+                          <div class="flex min-w-0 gap-3">
+                            <span class="bg-muted flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
+                              {{ p.tipo === 'externa' ? 'EX' : iniciales(p.destinatario?.nombre) }}
+                            </span>
+                            <div class="grid min-w-0 leading-tight">
+                              @if (p.tipo === 'externa') {
+                                <span class="truncate font-semibold">{{ p.destinoExterno }}</span>
+                                <span class="text-muted-foreground text-xs uppercase">Instancia externa</span>
+                              } @else {
+                                <span class="truncate font-semibold">{{ p.destinatario?.nombre }}</span>
+                                <span class="text-muted-foreground truncate text-xs uppercase">{{ p.destinatario?.cargo }}</span>
+                                <span class="text-muted-foreground truncate text-xs uppercase">{{ p.destinatario?.unidad }}</span>
+                              }
+                              <span class="text-muted-foreground mt-1 flex items-center gap-1 text-xs">
+                                @if (p.estado === 'rechazada') {
+                                  No aceptada
+                                } @else if (p.fechaRespuesta) {
+                                  <ng-icon name="lucideCircleCheck" class="text-success" />
+                                  Aceptada {{ p.fechaRespuesta | date: 'd MMM y · HH:mm' }}
+                                } @else if (p.tipo !== 'externa') {
+                                  <ng-icon name="lucideClock" />
+                                  Sin aceptar todavía
+                                }
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="bg-muted/40 flex flex-wrap items-center justify-between gap-3 border-t px-4 py-2.5">
+                          <div class="grid min-w-0 flex-1 gap-0.5 text-sm">
+                            <span class="italic">“{{ p.proveido }}”</span>
+                            @if (p.observacion) {
+                              <span class="text-muted-foreground text-xs">{{ p.observacion }}</span>
+                            }
+                            @if (p.motivoRechazo) {
+                              <span class="text-destructive text-xs">Motivo del rechazo: {{ p.motivoRechazo }}</span>
+                            }
+                            @if (p.motivoRetiro) {
+                              <span class="text-muted-foreground text-xs">Motivo del retiro: {{ p.motivoRetiro }}</span>
+                            }
+                            @if (p.observacionRetorno) {
+                              <span class="text-muted-foreground text-xs">Retorno: {{ p.observacionRetorno }}</span>
+                            }
+                          </div>
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            @if (p.fojas !== null) {
+                              <span class="bg-background inline-flex h-6 items-center rounded-full border px-2.5 text-xs">
+                                {{ p.fojas }} fojas{{ p.nroCarpeta ? ' · carpeta ' + p.nroCarpeta : '' }}
+                              </span>
+                            }
+                            @if (p.atrasoAceptacion > 0) {
+                              <span class="border-destructive/30 bg-destructive/10 text-destructive inline-flex h-6 items-center rounded-full border px-2.5 text-xs font-medium">
+                                Tardó en aceptar {{ duracion(p.atrasoAceptacion) }}
+                              </span>
+                            }
+                            @if (p.atrasoAtencion > 0) {
+                              <span class="border-destructive/30 bg-destructive/10 text-destructive inline-flex h-6 items-center rounded-full border px-2.5 text-xs font-medium">
+                                Tardó en atender {{ duracion(p.atrasoAtencion) }}
+                              </span>
+                            }
+                            <span class="inline-flex h-6 items-center rounded-full border px-2.5 text-xs font-medium" [class]="tonoPaso[p.estado]">
+                              {{ estadosPaso[p.estado] }}
+                            </span>
+                          </div>
+                        </div>
+
+                        @if (fotos(); as mapa) {
+                          @if (mapa.get(p.id); as url) {
+                            <div class="border-t p-3">
+                              <img class="max-h-56 rounded-lg border object-contain" [src]="url" alt="Foto del paso {{ p.nroPaso }}" />
+                            </div>
+                          }
+                        }
+                      </article>
+                    </div>
+                  </li>
+                }
+
+                <!-- Conclusiones -->
+                @for (c of h.conclusiones; track c.id; let ultima = $last) {
+                  <li class="relative flex gap-4">
+                    <div class="flex flex-col items-center">
+                      <span class="border-success bg-success/10 text-success z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2">
+                        <ng-icon [name]="c.fojas ? 'lucideArchive' : 'lucideCircleCheck'" />
+                      </span>
+                      @if (!ultima) {
+                        <span class="bg-border w-0.5 flex-1"></span>
+                      }
+                    </div>
+                    <article class="bg-card mb-5 flex-1 rounded-xl border p-4 shadow-xs">
+                      <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="grid">
+                          <span class="text-muted-foreground text-xs font-semibold tracking-wide">CONCLUSIÓN</span>
+                          <span class="font-semibold">{{ c.concluidoPor }}</span>
+                          <span class="text-sm italic">“{{ c.motivo }}”</span>
+                        </div>
+                        <span class="text-muted-foreground text-sm">{{ c.fecha | date: 'd MMM y · HH:mm' }}</span>
+                      </div>
+                      <div class="text-muted-foreground mt-3 grid gap-1 border-t pt-3 text-xs">
+                        <span>
+                          @if (c.enviadoPor) {
+                            Enviada a Archivo por {{ c.enviadoPor }} el {{ c.fechaEnvioArchivo | date: 'd MMM y · HH:mm' }}
+                          } @else if (c.desconcluidaEn) {
+                            No se envió a Archivo
+                          } @else {
+                            En Despacho, por verificar
+                          }
+                        </span>
+                        <span>
+                          @if (c.fojas) {
+                            Archivada con {{ c.fojas }} fojas por {{ c.archivista }} el {{ c.fechaArchivo | date: 'd MMM y · HH:mm' }}
+                            {{ c.observacionArchivo ? '· ' + c.observacionArchivo : '' }}
+                          } @else {
+                            Pendiente de archivar
+                          }
+                        </span>
+                        @if (c.desconcluidaEn) {
+                          <span class="text-foreground flex items-center gap-1">
+                            <ng-icon name="lucideRotateCcw" />
+                            Desconcluida el {{ c.desconcluidaEn | date: 'd MMM y · HH:mm' }} por {{ c.desconcluidaPor }}: {{ c.motivoDesconclusion }}
+                          </span>
+                        }
+                      </div>
+                    </article>
+                  </li>
+                }
+              </ol>
+              @if (!pasos().length) {
+                <p class="text-muted-foreground no-imprimir ps-14 text-sm">Todavía no fue derivada.</p>
+              }
+            }
+
+            <!-- Tabla (se ve al elegir "Tabla" y siempre al imprimir) -->
+            <div class="tabla-contenedor" [class.solo-imprimir]="vista() === 'tarjetas'">
+              <table class="w-full">
+                <thead>
+                  <tr>
+                    <th>Nro.</th>
+                    <th>De</th>
+                    <th>Para</th>
+                    <th>Derivada</th>
+                    <th>Recepción</th>
+                    <th>Proveído / Observación</th>
+                    <th>Estado</th>
+                    <th>Fecha límite</th>
+                    <th>Atraso</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (p of pasos(); track p.id) {
+                    <tr>
+                      <td class="font-semibold">{{ p.nroPaso }}</td>
+                      <td>{{ p.remitente?.nombre }}<small>{{ p.remitente?.unidad }}</small></td>
+                      <td>
+                        @if (p.tipo === 'externa') {
+                          {{ p.destinoExterno }}<small>Instancia externa</small>
+                        } @else {
+                          {{ p.destinatario?.nombre }}<small>{{ p.destinatario?.unidad }}</small>
+                        }
+                      </td>
+                      <td>
+                        {{ p.fechaEnvio | date: 'dd/MM/yyyy HH:mm' }}
+                        @if (p.desdeAnterior !== null) {
+                          <small>{{ duracion(p.desdeAnterior) }} después del paso anterior</small>
+                        }
+                      </td>
+                      <td>
+                        @if (p.estado === 'rechazada') {
+                          No aceptada
+                        } @else if (p.tipo === 'externa') {
+                          —
+                        } @else {
+                          {{ p.fechaRespuesta ? (p.fechaRespuesta | date: 'dd/MM/yyyy HH:mm') : 'Sin recepción' }}
+                        }
+                      </td>
+                      <td>
+                        {{ p.proveido }}
+                        @if (p.observacion) {
+                          <small>{{ p.observacion }}</small>
+                        }
+                        @if (p.fojas !== null) {
+                          <small>{{ p.fojas }} fojas{{ p.nroCarpeta ? ' · carpeta ' + p.nroCarpeta : '' }}</small>
+                        }
+                      </td>
+                      <td>
+                        {{ estadosPaso[p.estado] }}
+                        @if (p.motivoRechazo) {
+                          <small>Rechazo: {{ p.motivoRechazo }}</small>
+                        }
+                        @if (p.motivoRetiro) {
+                          <small>Retiro: {{ p.motivoRetiro }}</small>
+                        }
+                        @if (p.observacionRetorno) {
+                          <small>Retorno: {{ p.observacionRetorno }}</small>
+                        }
+                      </td>
+                      <td>{{ p.limiteAtencion ?? p.limiteAceptacion | date: 'dd/MM/yyyy HH:mm' }}</td>
+                      <td>
+                        @if (p.atrasoAceptacion > 0) {
+                          <span class="text-destructive block font-medium">Para aceptar: {{ duracion(p.atrasoAceptacion) }}</span>
+                        }
+                        @if (p.atrasoAtencion > 0) {
+                          <span class="text-destructive block font-medium">Para atender: {{ duracion(p.atrasoAtencion) }}</span>
+                        }
+                        @if (p.atrasoAceptacion <= 0 && p.atrasoAtencion <= 0) {
+                          —
+                        }
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="9">Todavía no fue derivada.</td></tr>
+                  }
+                </tbody>
+              </table>
+
+              @if (h.conclusiones.length) {
+                <h2 class="mt-4 mb-2">Conclusión y archivo</h2>
+                @for (c of h.conclusiones; track c.id) {
+                  <p class="text-sm">
+                    Concluida el {{ c.fecha | date: 'dd/MM/yyyy HH:mm' }} por {{ c.concluidoPor }}. Motivo: {{ c.motivo }}.
+                    {{ c.fojas ? 'Archivada con ' + c.fojas + ' fojas por ' + c.archivista + '.' : 'Pendiente de archivar.' }}
+                  </p>
+                }
+              }
+            </div>
+          }
+
+          @case ('documentos') {
+            <ul class="divide-y">
+              @for (d of documentos(); track d.id) {
+                <li class="flex items-center justify-between gap-3 py-3">
+                  <span class="flex min-w-0 items-center gap-3">
+                    <span class="bg-destructive/10 text-destructive flex size-9 shrink-0 items-center justify-center rounded-lg">
+                      <ng-icon name="lucideFileText" />
+                    </span>
+                    <span class="grid min-w-0">
+                      <span class="truncate font-medium">{{ d.nombre }}</span>
+                      <span class="text-muted-foreground text-xs">{{ tamano(d.tamano) }} · {{ d.subidoPor }} · {{ d.subidoEn | date: 'dd/MM/yyyy HH:mm' }}</span>
+                    </span>
+                  </span>
+                  <button hlmBtn variant="outline" size="sm" type="button" (click)="ver(d)">
+                    <ng-icon name="lucideEye" />
+                    Ver
+                  </button>
+                </li>
+              } @empty {
+                <li class="text-muted-foreground py-6 text-center text-sm">Sin documentos.</li>
+              }
+            </ul>
+          }
+
+          @case ('adjuntos') {
+            <ul class="divide-y">
+              @for (d of adjuntos(); track d.id) {
+                <li class="flex items-center justify-between gap-3 py-3">
+                  <span class="flex min-w-0 items-center gap-3">
+                    <span class="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
+                      <ng-icon name="lucideImage" />
+                    </span>
+                    <span class="grid min-w-0">
+                      <span class="truncate font-medium">{{ d.nombre }}</span>
+                      <span class="text-muted-foreground text-xs">{{ tamano(d.tamano) }} · {{ d.subidoPor }} · {{ d.subidoEn | date: 'dd/MM/yyyy HH:mm' }}</span>
+                    </span>
+                  </span>
+                  <button hlmBtn variant="outline" size="sm" type="button" (click)="ver(d)">
+                    <ng-icon name="lucideEye" />
+                    Ver
+                  </button>
+                </li>
+              } @empty {
+                <li class="text-muted-foreground py-6 text-center text-sm">Sin fotos de la hoja física.</li>
+              }
+            </ul>
+          }
+        }
+      </div>
+    </section>
+
+    @if (puedeAnular()) {
+      <section hlmCard class="no-imprimir">
+        <div hlmCardContent>
+          @if (anulando()) {
+            <h2 class="mb-1">Anular hoja de ruta</h2>
+            <p class="text-muted-foreground mb-3 text-sm">La hoja no se borra: queda registrada como anulada con su motivo.</p>
+            <textarea class="entrada mb-3 w-full" [formControl]="motivo" rows="2" maxlength="500" placeholder="Motivo de la anulación"></textarea>
+            <div class="flex gap-2">
+              <button hlmBtn variant="destructive" type="button" (click)="anular()">Confirmar anulación</button>
+              <button hlmBtn variant="outline" type="button" (click)="anulando.set(false)">Cancelar</button>
+            </div>
+          } @else {
+            <button hlmBtn variant="outline" type="button" (click)="anulando.set(true)">Anular hoja de ruta</button>
+          }
+        </div>
+      </section>
+    }
+
+    <p class="solo-imprimir pie">Impreso el {{ impresoEl() | date: 'dd/MM/yyyy HH:mm' }} · Sistema de Control de Correspondencia SADM-6</p>
+  }
+</main>

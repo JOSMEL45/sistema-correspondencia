@@ -1,0 +1,154 @@
+<main class="pagina">
+  <h1>Buscar hojas de ruta</h1>
+
+  @if (codigo()) {
+    <h2>Resultado para el código {{ codigo() }}</h2>
+    @if (errorCodigo()) {
+      <p class="mensaje-error" role="alert">{{ errorCodigo() }}</p>
+    }
+    @if (resultadoCodigo(); as r) {
+      <div class="resultado">
+        <section class="tarjeta">
+          <p class="codigo">{{ r.hoja.nroTramite }}</p>
+          <dl>
+            <dt>Tipo</dt><dd>{{ r.hoja.tipoTramite }}</dd>
+            <dt>Referencia</dt><dd>{{ r.hoja.referencia }}</dd>
+            <dt>Estado</dt><dd>{{ estados[r.hoja.estado] }} · {{ categorias[r.hoja.categoria] }}</dd>
+            <dt>Ingreso</dt><dd>{{ r.hoja.fechaIngreso | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </dl>
+          @if (r.puedeVerDetalle) {
+            <a class="boton-principal" [routerLink]="['/hojas', r.hoja.id]">Ver seguimiento completo</a>
+          } @else {
+            <p class="nota">El seguimiento completo lo ven Despacho, el Archivista y quienes participaron en esta hoja.</p>
+          }
+        </section>
+        <app-ubicacion [ubicacion]="r.ubicacion" />
+      </div>
+
+      <section class="tarjeta tabla-contenedor">
+        <h2>Recorrido ({{ r.ruta.length }} paso(s))</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Nro.</th>
+              <th>De</th>
+              <th>Para</th>
+              <th>Derivada</th>
+              <th>Aceptada</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of r.ruta; track p.nroPaso) {
+              <tr>
+                <td>{{ p.nroPaso }}</td>
+                <td>{{ p.de }}</td>
+                <td>{{ p.para }}</td>
+                <td>{{ p.fechaEnvio | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ p.fechaRespuesta ? (p.fechaRespuesta | date: 'dd/MM/yyyy HH:mm') : 'Sin recepción' }}</td>
+                <td>{{ estadosPaso[p.estado] }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6">Todavía no fue derivada.</td></tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  }
+
+  <section class="tarjeta">
+    <h2>Búsqueda avanzada</h2>
+    <form class="formulario" [formGroup]="filtros" (ngSubmit)="buscar(1)">
+      <label class="ancho-completo">
+        Texto
+        <input formControlName="texto" maxlength="60" placeholder="Código, CITE, referencia, descripción, procedencia o remitente" />
+      </label>
+      <label>
+        Estado
+        <select formControlName="estado">
+          <option value="">Todos</option>
+          <option value="creada">Nueva</option>
+          <option value="en_curso">En proceso</option>
+          <option value="en_pausa">En pausa</option>
+          <option value="concluida">Concluida</option>
+          <option value="archivada">Archivada</option>
+          <option value="anulada">Anulada</option>
+        </select>
+      </label>
+      <label>
+        Tipo de trámite
+        <select formControlName="idTipo">
+          <option [ngValue]="0">Todos</option>
+          @for (t of tipos(); track t.id) {
+            <option [ngValue]="t.id">{{ t.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Categoría
+        <select formControlName="categoria">
+          <option value="">Todas</option>
+          <option value="urgente">Urgente</option>
+          <option value="prioritario">Prioritario</option>
+          <option value="rutinario">Rutinario</option>
+        </select>
+      </label>
+      <label>Ingreso desde <input type="date" formControlName="desde" /></label>
+      <label>Ingreso hasta <input type="date" formControlName="hasta" /></label>
+      <div class="acciones ancho-completo">
+        <button type="submit" class="boton-principal">Buscar</button>
+        <button type="button" class="boton-secundario" (click)="limpiar()">Limpiar</button>
+      </div>
+    </form>
+  </section>
+
+  @if (error()) {
+    <p class="mensaje-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (resultados(); as r) {
+    @if (!r.todas) {
+      <p class="nota">Se muestran solo las hojas de ruta que pasaron por usted o por su unidad.</p>
+    }
+    <section class="tarjeta tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Tipo de trámite</th>
+            <th>Estado</th>
+            <th>Ubicación</th>
+            <th>Categoría</th>
+            <th>CITE</th>
+            <th>Referencia</th>
+            <th>Ingreso</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (h of r.hojas; track h.id) {
+            <tr>
+              <td><strong>{{ h.nroTramite }}</strong></td>
+              <td>{{ h.tipoTramite }}</td>
+              <td>{{ estados[h.estado] }}</td>
+              <td>{{ h.ubicacion || '—' }}</td>
+              <td>{{ categorias[h.categoria] }}</td>
+              <td>{{ h.cite || '—' }}</td>
+              <td>{{ h.referencia }}</td>
+              <td>{{ h.fechaIngreso | date: 'dd/MM/yyyy' }}</td>
+              <td><a class="boton-secundario" [routerLink]="['/hojas', h.id]">Ver</a></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="9">No se encontraron hojas de ruta con esos filtros.</td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+    <div class="acciones paginacion">
+      <button type="button" class="boton-secundario" [disabled]="r.pagina <= 1" (click)="buscar(r.pagina - 1)">Anterior</button>
+      <span>Página {{ r.pagina }} de {{ paginas() }} · {{ r.total }} en total</span>
+      <button type="button" class="boton-secundario" [disabled]="r.pagina >= paginas()" (click)="buscar(r.pagina + 1)">Siguiente</button>
+    </div>
+  }
+</main>

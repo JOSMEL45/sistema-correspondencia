@@ -1,0 +1,28 @@
+@let u = ubicacion();
+<section class="tarjeta ubicacion">
+  <p class="etiqueta">Dónde está ahora</p>
+  <p class="situacion">{{ u.situacion }}</p>
+  <p class="lugar">{{ u.lugar }}</p>
+
+  @if (u.persona) {
+    <dl>
+      <dt>Persona</dt><dd>{{ u.persona.nombre }}</dd>
+      <dt>Cargo</dt><dd>{{ u.persona.cargo }}</dd>
+      <dt>Oficina</dt><dd>{{ u.persona.unidad }}</dd>
+      <dt>Celular</dt><dd>{{ u.persona.celular || '—' }}</dd>
+    </dl>
+  }
+
+  <dl>
+    @if (u.desde) {
+      <dt>Desde</dt><dd>{{ u.desde | date: 'dd/MM/yyyy HH:mm' }}</dd>
+    }
+    @if (u.limite) {
+      <dt>Fecha límite</dt><dd>{{ u.limite | date: 'dd/MM/yyyy HH:mm' }}</dd>
+    }
+  </dl>
+
+  @if (tiempo(); as t) {
+    <span class="semaforo" [class]="t.semaforo">{{ t.texto }}</span>
+  }
+</section>

@@ -1,0 +1,378 @@
+/* Aviso para el Archivista */
+.aviso-archivo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--turquesa);
+  border-radius: 12px;
+  background: var(--papel);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.aviso-archivo .mat-icon {
+  color: var(--turquesa);
+}
+
+.aviso-archivo .ir {
+  margin-left: auto;
+  color: var(--morado);
+  font-weight: 700;
+}
+
+.grupo {
+  margin-bottom: 1.75rem;
+}
+
+.grupo h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+  font-size: 1.05rem;
+}
+
+.grupo h2 span {
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
+  font-size: 0.85rem;
+}
+
+/* ---------- Barra de selección ---------- */
+.barra-seleccion {
+  position: sticky;
+  top: 72px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 52px;
+  margin-bottom: 0.6rem;
+  padding: 0.3rem 0.75rem 0.3rem 0.4rem;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--papel);
+}
+
+/* ---------- Filas: cada hoja como un folio ---------- */
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.fila {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(220px, 1.3fr) minmax(180px, 1fr) minmax(190px, 1fr) auto;
+  grid-template-areas:
+    'folio persona plazo botones'
+    'datos datos datos datos';
+  align-items: start;
+  gap: 0.6rem 1.5rem;
+  padding: 1rem 1.25rem 0.85rem 1.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--papel);
+  overflow: hidden;
+}
+
+/* Barra de color a la izquierda: estado del plazo */
+.fila::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--borde);
+}
+
+.fila.verde::before {
+  background: var(--ok);
+}
+
+.fila.amarillo::before {
+  background: var(--ambar);
+}
+
+.fila.rojo::before {
+  background: var(--error);
+}
+
+.fila.verificar::before {
+  background: var(--turquesa);
+}
+
+.fila.marcada {
+  border-color: var(--morado);
+  background: var(--papel-suave);
+}
+
+/* Fila con casilla de selección */
+.fila:has(.marca-fila) {
+  grid-template-columns: 40px minmax(220px, 1.3fr) minmax(180px, 1fr) minmax(190px, 1fr) auto;
+  grid-template-areas:
+    'marca folio persona plazo botones'
+    '. datos datos datos datos';
+  padding-left: 0.75rem;
+}
+
+.fila.verificar {
+  grid-template-columns: minmax(220px, 1.3fr) minmax(180px, 1fr) minmax(190px, 1fr) auto;
+  grid-template-areas: 'folio persona motivo botones';
+}
+
+.marca-fila {
+  grid-area: marca;
+  margin-top: -6px;
+}
+
+.folio {
+  grid-area: folio;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.codigo {
+  color: var(--texto);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-decoration: none;
+}
+
+.codigo:hover {
+  color: var(--morado);
+  text-decoration: underline;
+}
+
+.tipo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--morado);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.referencia {
+  color: var(--texto-suave);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.categoria {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.categoria.urgente {
+  background: var(--mal-fondo);
+  color: var(--error);
+}
+
+.categoria.prioritario {
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
+}
+
+.persona,
+.plazo,
+.detalle-motivo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.persona {
+  grid-area: persona;
+}
+
+.plazo {
+  grid-area: plazo;
+}
+
+.detalle-motivo {
+  grid-area: motivo;
+}
+
+.rotulo {
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.persona small,
+.plazo small {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.nombre {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.celular {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.celular .mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  padding: 0.25rem 0.65rem 0.25rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.estado .mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.estado.verde {
+  background: var(--ok-fondo);
+  color: var(--ok-texto);
+}
+
+.estado.amarillo {
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
+}
+
+.estado.rojo {
+  background: var(--mal-fondo);
+  color: var(--error);
+}
+
+.botones-fila {
+  grid-area: botones;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.botones-fila .boton-principal,
+.botones-fila .boton-secundario {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.92rem;
+}
+
+.datos {
+  grid-area: datos;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.75rem;
+  margin: 0;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--borde);
+  font-size: 0.88rem;
+}
+
+.datos div {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.datos dt {
+  color: var(--texto-suave);
+}
+
+.datos dd {
+  margin: 0;
+}
+
+/* Mientras carga */
+.esqueleto {
+  height: 112px;
+  background: var(--papel);
+}
+
+.esqueleto::before {
+  background: var(--neutro-fondo);
+}
+
+/* ---------- Pantallas medianas y celular ---------- */
+@media (max-width: 1100px) {
+  .fila {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'folio folio'
+      'persona plazo'
+      'botones botones'
+      'datos datos';
+  }
+
+  .fila.verificar {
+    grid-template-areas:
+      'folio folio'
+      'persona motivo'
+      'botones botones';
+  }
+
+  .fila:has(.marca-fila) {
+    grid-template-columns: 40px 1fr 1fr;
+    grid-template-areas:
+      'marca folio folio'
+      '. persona plazo'
+      '. botones botones'
+      '. datos datos';
+  }
+
+  .botones-fila {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .fila {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'folio' 'persona' 'plazo' 'botones' 'datos';
+  }
+
+  .fila.verificar {
+    grid-template-areas: 'folio' 'persona' 'motivo' 'botones';
+  }
+
+  .fila:has(.marca-fila) {
+    grid-template-columns: 40px 1fr;
+    grid-template-areas: 'marca folio' '. persona' '. plazo' '. botones' '. datos';
+  }
+
+  .barra-seleccion {
+    top: 120px;
+  }
+}

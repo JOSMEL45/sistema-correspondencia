@@ -1,0 +1,72 @@
+<main class="pagina">
+  <h1>{{ editando ? 'Modificar usuario' : 'Registrar usuario' }}</h1>
+
+  <form class="formulario tarjeta" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+    <label>
+      Rol
+      <select formControlName="rol">
+        <option value="" disabled>Seleccione</option>
+        @for (r of nombresDeRoles(); track r) {
+          <option [value]="r">{{ nombreRol(r) }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Unidad o área de apoyo
+      <select formControlName="idUnidad">
+        <option [ngValue]="0" disabled>Seleccione</option>
+        @for (u of unidades(); track u.id) {
+          <option [ngValue]="u.id">{{ u.nombre }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Cargo
+      <input formControlName="cargo" list="cargos" maxlength="120" autocomplete="off" />
+      <datalist id="cargos">
+        @for (c of cargos(); track c) {
+          <option [value]="c"></option>
+        }
+      </datalist>
+    </label>
+    <label>Nombres <input formControlName="nombres" maxlength="80" /></label>
+    <label>Apellidos <input formControlName="apellidos" maxlength="80" /></label>
+    <label>Carnet de identidad <input formControlName="ci" maxlength="14" /></label>
+    <label>
+      Expedido
+      <select formControlName="ciExpedido">
+        @for (e of expedidos; track e) {
+          <option [value]="e">{{ e }}</option>
+        }
+      </select>
+    </label>
+    <label>Celular <input formControlName="celular" inputmode="numeric" maxlength="8" /></label>
+    <label>Correo (opcional) <input type="email" formControlName="correo" maxlength="120" /></label>
+    <label>
+      Género
+      <select formControlName="sexo">
+        <option value="" disabled>Seleccione</option>
+        <option value="F">Femenino</option>
+        <option value="M">Masculino</option>
+      </select>
+    </label>
+    <label>Usuario <input formControlName="usuario" autocapitalize="none" autocomplete="off" maxlength="30" /></label>
+
+    @if (!editando) {
+      <label>Contraseña temporal <input type="password" formControlName="contrasena" autocomplete="new-password" maxlength="72" /></label>
+      <label>Repita la contraseña <input type="password" formControlName="repetir" autocomplete="new-password" maxlength="72" /></label>
+      <p class="ancho-completo">{{ regla }} La persona deberá cambiarla al ingresar por primera vez.</p>
+    }
+
+    @if (error()) {
+      <p class="mensaje-error ancho-completo" role="alert">{{ error() }}</p>
+    }
+
+    <div class="acciones ancho-completo">
+      <button type="submit" class="boton-principal" [disabled]="enviando() || cargando()">
+        {{ enviando() ? 'Guardando…' : 'Guardar' }}
+      </button>
+      <a class="boton-secundario" routerLink="/usuarios">Cancelar</a>
+    </div>
+  </form>
+</main>

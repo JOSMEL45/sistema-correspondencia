@@ -1,0 +1,160 @@
+@if (usuario(); as u) {
+  <div class="mx-auto flex w-full max-w-[90rem] flex-col gap-6 p-4 md:p-6">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">{{ saludo() }}, {{ u.nombres }}</h1>
+        <p class="text-muted-foreground text-sm">{{ u.cargo || u.rol }} · {{ u.unidad }}</p>
+      </div>
+      <p class="text-muted-foreground text-sm first-letter:uppercase">{{ hoy | date: formatoFecha }}</p>
+    </div>
+
+    <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <!-- Columna principal -->
+      <div class="flex min-w-0 flex-col gap-6">
+        <!-- Tarjetas de resumen -->
+        @if (contadores().length) {
+          <app-tarjetas-resumen [tarjetas]="contadores()" />
+        } @else {
+          <div class="bg-muted h-36 animate-pulse rounded-xl"></div>
+        }
+
+        <!-- Actividad del año -->
+        <section hlmCard>
+          <div hlmCardHeader>
+            <h2 hlmCardTitle>Actividad</h2>
+            <p hlmCardDescription>
+              @if (estadisticas(); as e) {
+                {{ e.anio }}: {{ e.totalActividad }} {{ e.totalActividad === 1 ? 'acción' : 'acciones' }}
+                {{ u.rol === 'Administrador' ? 'en todo el sistema' : 'suyas' }}
+                (hojas registradas, envíos, aceptaciones y conclusiones)
+              } @else {
+                Cargando…
+              }
+            </p>
+            <div hlmCardAction>
+              <select
+                class="border-input h-9 rounded-md border bg-transparent px-2.5 text-sm shadow-xs"
+                aria-label="Año"
+                [value]="anio()"
+                (change)="cambiarAnio($any($event.target).value)"
+              >
+                @for (a of estadisticas()?.anios ?? [anio()]; track a) {
+                  <option [value]="a" [selected]="a === anio()">{{ a }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div hlmCardContent>
+            @if (estadisticas(); as e) {
+              <app-mapa-actividad [anio]="e.anio" [datos]="e.actividad" />
+            } @else {
+              <div class="bg-muted h-32 animate-pulse rounded-lg"></div>
+            }
+          </div>
+        </section>
+
+        <!-- Pendientes -->
+        <section hlmCard>
+          <div hlmCardHeader>
+            <h2 hlmCardTitle>Pendientes</h2>
+            <p hlmCardDescription>Las hojas de ruta que necesitan su atención, las más urgentes primero.</p>
+            <div hlmCardAction>
+              <a hlmBtn variant="outline" size="sm" routerLink="/alertas">
+                Ver todas
+                <ng-icon name="lucideArrowRight" />
+              </a>
+            </div>
+          </div>
+          <div hlmCardContent>
+            @if (pendientes().length) {
+              <ul class="divide-y">
+                @for (p of pendientes(); track p.id) {
+                  <li>
+                    <a
+                      [routerLink]="['/hojas', p.idHoja]"
+                      class="hover:bg-muted/60 -mx-2 flex items-center gap-3 rounded-lg px-2 py-3 no-underline"
+                    >
+                      <span
+                        class="size-2.5 shrink-0 rounded-full"
+                        [class]="p.situacion === 'vencida' ? 'bg-destructive' : p.situacion === 'por_vencer' ? 'bg-warning' : 'bg-success'"
+                      ></span>
+                      <span class="grid min-w-0 flex-1">
+                        <span class="text-primary font-semibold tabular-nums">{{ p.nroTramite }}</span>
+                        <span class="text-muted-foreground truncate text-sm">{{ p.referencia }}</span>
+                      </span>
+                      <span
+                        class="hidden h-6 items-center rounded-full border px-2.5 text-xs font-medium sm:inline-flex"
+                        [class]="
+                          p.situacion === 'vencida'
+                            ? 'border-destructive/30 bg-destructive/10 text-destructive'
+                            : p.situacion === 'por_vencer'
+                              ? 'border-warning/40 bg-warning/15 text-[#8a5a00] dark:text-warning'
+                              : 'border-success/30 bg-success/10 text-success'
+                        "
+                      >
+                        {{ tiempo(p) }}
+                      </span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <div hlmEmpty class="py-8">
+                <div hlmEmptyHeader>
+                  <div hlmEmptyMedia variant="icon">
+                    <ng-icon name="lucideCircleCheck" />
+                  </div>
+                  <div hlmEmptyTitle>Todo al día</div>
+                  <p hlmEmptyDescription>No tiene hojas de ruta pendientes.</p>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+
+      <!-- Columna derecha -->
+      <div class="flex flex-col gap-6">
+        <section hlmCard>
+          <div hlmCardHeader>
+            <h2 hlmCardTitle>Hojas por tipo</h2>
+            <p hlmCardDescription>
+              {{ estadisticas()?.alcance === 'subalcaldia' ? 'Toda la Subalcaldía' : 'En las que usted participó' }}, {{ anio() }}
+            </p>
+          </div>
+          <div hlmCardContent>
+            @if (estadisticas(); as e) {
+              <app-grafico-tipos [datos]="e.porTipo" />
+            } @else {
+              <div class="bg-muted mx-auto aspect-square w-full max-w-52 animate-pulse rounded-full"></div>
+            }
+          </div>
+        </section>
+
+        <section hlmCard>
+          <div hlmCardHeader>
+            <h2 hlmCardTitle>Accesos rápidos</h2>
+          </div>
+          <div hlmCardContent class="grid gap-2">
+            @if (u.rol === 'Despacho') {
+              <button hlmBtn class="justify-start" type="button" (click)="registrarHoja()">
+                <ng-icon name="lucideSend" />
+                Registrar hoja de ruta
+              </button>
+            }
+            @if (u.rol !== 'Administrador') {
+              <a hlmBtn variant="outline" class="justify-start" routerLink="/bandeja">
+                <ng-icon name="lucideInbox" />
+                Abrir mi bandeja
+              </a>
+            }
+            <a hlmBtn variant="outline" class="justify-start" routerLink="/alertas">
+              <ng-icon name="lucideClock" />
+              Ver plazos y alertas
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,16 @@
+.buscador {
+  width: min(360px, 100%);
+}
+
+.inactivo td {
+  opacity: 0.6;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.paginacion {
+  margin: 1rem 0 2rem;
+}

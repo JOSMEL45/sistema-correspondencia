@@ -1,0 +1,37 @@
+<main>
+  <h1>Cambiar contraseña</h1>
+  @if (usuario()?.debeCambiarContrasena) {
+    <p>Su contraseña es temporal. Debe cambiarla antes de continuar.</p>
+  }
+
+  <form class="formulario tarjeta" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+    <label class="ancho-completo">
+      Contraseña actual
+      <input type="password" formControlName="actual" autocomplete="current-password" maxlength="72" />
+    </label>
+    <label class="ancho-completo">
+      Contraseña nueva
+      <input type="password" formControlName="nueva" autocomplete="new-password" maxlength="72" />
+      <small>{{ regla }}</small>
+    </label>
+    <label class="ancho-completo">
+      Repita la contraseña nueva
+      <input type="password" formControlName="repetir" autocomplete="new-password" maxlength="72" />
+    </label>
+
+    @if (error()) {
+      <p class="mensaje-error ancho-completo" role="alert">{{ error() }}</p>
+    }
+
+    <div class="acciones ancho-completo">
+      <button type="submit" class="boton-principal" [disabled]="enviando()">
+        {{ enviando() ? 'Guardando…' : 'Guardar contraseña' }}
+      </button>
+      @if (usuario()?.debeCambiarContrasena) {
+        <button type="button" class="boton-secundario" (click)="salir()">Cerrar sesión</button>
+      } @else {
+        <a class="boton-secundario" routerLink="/">Volver</a>
+      }
+    </div>
+  </form>
+</main>

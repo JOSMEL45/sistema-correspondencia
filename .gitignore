@@ -1,0 +1,34 @@
+# Dependencias y compilados
+node_modules/
+dist/
+.angular/
+.nx/
+out-tsc/
+coverage/
+
+# Secretos: nunca subir
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Documentos personales y de la tesis (no forman parte del prototipo)
+documentacion/
+*.docx
+*.xlsx
+
+# Respaldos y volcados de bases de datos
+*.dump
+*.bak
+*.sql.gz
+*backup*
+
+# Archivos subidos en pruebas y registros
+uploads/
+*.log
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/

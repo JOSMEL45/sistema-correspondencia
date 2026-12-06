@@ -1,0 +1,63 @@
+<main class="pantalla">
+  <section class="acceso">
+    <div class="contenido">
+      <img class="logo" src="logo.png" alt="El Alto, corazón de la metrópoli" width="150" height="126" />
+      <p class="institucion">Subalcaldía Distrito 6</p>
+      <h1>Bienvenido de nuevo</h1>
+      <p class="suave">Ingrese sus credenciales para continuar.</p>
+
+      <form [formGroup]="formulario" (ngSubmit)="ingresar()" novalidate>
+        <label for="usuario">Usuario</label>
+        <div class="campo">
+          <input
+            id="usuario"
+            type="text"
+            formControlName="usuario"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="30"
+            placeholder="Escriba su usuario"
+          />
+        </div>
+
+        <label for="contrasena">Contraseña</label>
+        <div class="campo">
+          <input
+            id="contrasena"
+            [type]="verContrasena() ? 'text' : 'password'"
+            formControlName="contrasena"
+            autocomplete="current-password"
+            maxlength="72"
+            placeholder="Escriba su contraseña"
+          />
+          <button type="button" class="ver" (click)="verContrasena.set(!verContrasena())">
+            {{ verContrasena() ? 'Ocultar' : 'Ver' }}
+          </button>
+        </div>
+
+        @if (error() || aviso()) {
+          <p class="mensaje" role="alert">{{ error() || aviso() }}</p>
+        }
+
+        <button type="submit" class="boton-principal" [disabled]="enviando()">
+          {{ enviando() ? 'Ingresando…' : 'Iniciar sesión' }}
+        </button>
+      </form>
+
+      <p class="ayuda">
+        ¿Olvidó su contraseña? Solicite el restablecimiento a su jefe de unidad o al administrador.
+      </p>
+    </div>
+  </section>
+
+  <aside class="presentacion">
+    <h2>Sistema de Control <em>de Correspondencia</em></h2>
+    <p>Plataforma para el control, seguimiento y trazabilidad de documentos y hojas de ruta.</p>
+    <ul>
+      <li><strong>Gestión documental</strong>Correspondencia centralizada y organizada</li>
+      <li><strong>Seguimiento en tiempo real</strong>Estado y ubicación de cada trámite</li>
+      <li><strong>Historial completo</strong>Cada acción con fecha, hora y usuario</li>
+    </ul>
+  </aside>
+</main>

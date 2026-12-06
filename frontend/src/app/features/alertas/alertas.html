@@ -1,0 +1,68 @@
+<main class="pagina">
+  <h1>Pendientes y alertas</h1>
+  <p class="ayuda">
+    Verde: a tiempo · Amarillo: queda menos de la cuarta parte del plazo · Rojo: plazo vencido (días hábiles).
+  </p>
+
+  @if (datos(); as d) {
+    @if (d.resumen.porVerificar > 0) {
+      <p class="mensaje-exito">
+        {{ d.resumen.porVerificar }} hoja(s) concluida(s) por verificar.
+        <a routerLink="/bandeja">Ir a la Bandeja</a>
+      </p>
+    }
+    @if (d.resumen.porArchivar > 0) {
+      <p class="mensaje-exito">
+        {{ d.resumen.porArchivar }} hoja(s) por archivar.
+        <a routerLink="/conclusiones" [queryParams]="{ pestana: 'por_archivar' }">Ir a Archivo</a>
+      </p>
+    }
+
+    @for (g of grupos(); track g.titulo) {
+      <section class="grupo">
+        <h2>{{ g.titulo }} ({{ g.items.length }})</h2>
+        <p class="ayuda">{{ g.ayuda }}</p>
+        <div class="rejilla">
+          @for (i of g.items; track i.id) {
+            <article class="carta" [class.rojo]="i.situacion === 'vencida'" [class.amarillo]="i.situacion === 'por_vencer'" [class.verde]="i.situacion === 'a_tiempo'">
+              <header>
+                <strong class="codigo">{{ i.nroTramite }}</strong>
+                <span class="semaforo" [class.rojo]="i.situacion === 'vencida'" [class.amarillo]="i.situacion === 'por_vencer'" [class.verde]="i.situacion === 'a_tiempo'">{{ tiempo(i) }}</span>
+              </header>
+              <p class="referencia">{{ i.referencia }}</p>
+              <dl>
+                <div>
+                  <dt>Debe</dt>
+                  <dd>{{ accion(i) }}</dd>
+                </div>
+                <div>
+                  <dt>Quién la tiene</dt>
+                  <dd>
+                    {{ i.destinatario.nombre }}
+                    <small>{{ i.destinatario.cargo }} · {{ i.destinatario.unidad }}</small>
+                    @if (i.grupo !== 'mias') {
+                      <small>Celular: {{ i.destinatario.celular || '—' }}</small>
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>Fecha límite</dt>
+                  <dd>{{ i.limite | date: 'dd/MM/yyyy HH:mm' }}</dd>
+                </div>
+              </dl>
+              @if (i.grupo === 'mias') {
+                <a class="boton-secundario" routerLink="/bandeja" [queryParams]="{ pestana: i.estado === 'derivada' ? 'entrada' : 'recepcion' }">Ir a la Bandeja</a>
+              } @else {
+                <a class="boton-secundario" [routerLink]="['/hojas', i.idHoja]">Ver</a>
+              }
+            </article>
+          }
+        </div>
+      </section>
+    } @empty {
+      @if (!d.resumen.porVerificar && !d.resumen.porArchivar) {
+        <p class="mensaje-exito">No tiene hojas de ruta pendientes. ✔</p>
+      }
+    }
+  }
+</main>

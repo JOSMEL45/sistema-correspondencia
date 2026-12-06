@@ -1,0 +1,22 @@
+/* Solo lo que Tailwind no cubre: el membrete y el pie al imprimir */
+.membrete {
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 3px solid #5b2a86;
+}
+
+.membrete span {
+  display: block;
+}
+
+.pie {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+}
+
+@media print {
+  .tabla-contenedor {
+    display: block !important;
+  }
+}

@@ -1,0 +1,32 @@
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0;
+  border-bottom: 2px solid var(--borde);
+}
+
+.pestanas button {
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+}
+
+.pestanas button.activa {
+  background: var(--morado);
+  color: var(--sobre-morado);
+}
+
+.contador {
+  margin-left: 0.3rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 10%);
+  font-size: 0.8rem;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}

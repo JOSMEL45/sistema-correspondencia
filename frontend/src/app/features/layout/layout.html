@@ -1,0 +1,202 @@
+@if (usuario(); as u) {
+  <div hlmSidebarWrapper>
+    <hlm-sidebar collapsible="icon" srOnlySheetTitle="Menú" srOnlySheetDescription="Menú principal del sistema">
+      <div hlmSidebarHeader>
+        <a routerLink="/" class="flex items-center gap-2.5 rounded-md p-1.5 no-underline">
+          <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white p-0.5">
+            <img src="logo.png" alt="" width="28" height="24" class="h-6 w-auto" />
+          </span>
+          <span class="grid leading-tight group-data-[collapsible=icon]:hidden">
+            <strong class="text-[0.95rem] font-semibold text-white">Correspondencia</strong>
+            <span class="text-sidebar-foreground/60 text-xs">Subalcaldía Distrito 6</span>
+          </span>
+        </a>
+        <!-- Franja de aguayo -->
+        <div
+          aria-hidden="true"
+          class="mx-1 h-1 rounded-full bg-[linear-gradient(90deg,#d81b72_0_30%,#f2b705_30%_45%,#0a9396_45%_75%,#7b2cbf_75%)] group-data-[collapsible=icon]:hidden"
+        ></div>
+      </div>
+
+      <div hlmSidebarContent>
+        <div hlmSidebarGroup>
+          <div hlmSidebarGroupLabel>Correspondencia</div>
+          <ul hlmSidebarMenu>
+            @for (opcion of general(); track opcion.nombre) {
+              <li hlmSidebarMenuItem>
+                <a
+                  hlmSidebarMenuButton
+                  [routerLink]="opcion.ruta"
+                  routerLinkActive
+                  #enlace="routerLinkActive"
+                  [routerLinkActiveOptions]="{ exact: opcion.ruta === '/' }"
+                  [isActive]="enlace.isActive"
+                  [tooltip]="opcion.nombre"
+                >
+                  <ng-icon [name]="opcion.icono" />
+                  <span>{{ opcion.nombre }}</span>
+                </a>
+                @if (cuenta(opcion.ruta) > 0) {
+                  <div hlmSidebarMenuBadge [class.text-red-300]="opcion.ruta === '/alertas' && alertas.hayVencidas()">
+                    {{ cuenta(opcion.ruta) }}
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+
+        @if (gestion().length) {
+          <div hlmSidebarGroup>
+            <div hlmSidebarGroupLabel>Gestión</div>
+            <ul hlmSidebarMenu>
+              @for (opcion of gestion(); track opcion.nombre) {
+                <li hlmSidebarMenuItem>
+                  <a
+                    hlmSidebarMenuButton
+                    [routerLink]="opcion.ruta"
+                    routerLinkActive
+                    #enlace="routerLinkActive"
+                    [isActive]="enlace.isActive"
+                    [tooltip]="opcion.nombre"
+                  >
+                    <ng-icon [name]="opcion.icono" />
+                    <span>{{ opcion.nombre }}</span>
+                  </a>
+                  @if (cuenta(opcion.ruta) > 0) {
+                    <div hlmSidebarMenuBadge>{{ cuenta(opcion.ruta) }}</div>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+
+      <div hlmSidebarFooter>
+        <div class="flex items-center gap-2.5 rounded-md p-1.5">
+          <span hlmAvatar class="shrink-0">
+            <span hlmAvatarFallback class="bg-sidebar-accent text-sidebar-accent-foreground text-xs font-semibold">
+              {{ iniciales() }}
+            </span>
+          </span>
+          <span class="grid min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
+            <span class="truncate text-sm font-medium text-white">{{ u.nombres }} {{ u.apellidos }}</span>
+            <span class="text-sidebar-foreground/60 truncate text-xs">{{ u.cargo || u.rol }}</span>
+          </span>
+        </div>
+      </div>
+    </hlm-sidebar>
+
+    <main hlmSidebarInset class="min-w-0">
+      <header
+        class="barra-superior bg-background/85 sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-3 backdrop-blur md:px-4"
+      >
+        <button hlmSidebarTrigger srOnlyText="Mostrar u ocultar el menú"></button>
+        <div hlmSeparator orientation="vertical" class="mx-1 h-5"></div>
+
+        @if (u.rol !== 'Administrador') {
+          @for (atajo of atajosBandeja; track atajo.pestana) {
+            <a
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
+              routerLink="/bandeja"
+              [queryParams]="{ pestana: atajo.pestana }"
+              [hlmTooltip]="atajo.nombre"
+              [attr.aria-label]="atajo.nombre"
+              class="hidden sm:inline-flex"
+            >
+              <ng-icon [name]="atajo.icono" />
+            </a>
+          }
+        }
+
+        <div class="flex-1"></div>
+
+        <form role="search" class="relative w-full max-w-64" (submit)="buscar($event, codigo)">
+          <ng-icon name="lucideSearch" class="text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2" />
+          <input
+            #codigo
+            type="search"
+            inputmode="numeric"
+            maxlength="12"
+            placeholder="Hoja de ruta"
+            aria-label="Buscar por código de hoja de ruta"
+            class="border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/40 h-9 w-full rounded-md border bg-transparent ps-8 pe-14 text-sm shadow-xs outline-none focus-visible:ring-3"
+          />
+          <kbd hlmKbd class="absolute end-2 top-1/2 hidden -translate-y-1/2 sm:inline-flex">Ctrl K</kbd>
+        </form>
+
+        <button
+          hlmBtn
+          variant="outline"
+          size="icon"
+          type="button"
+          (click)="tema.alternar()"
+          [hlmTooltip]="tema.oscuro() ? 'Modo día' : 'Modo noche'"
+          [attr.aria-label]="tema.oscuro() ? 'Cambiar a modo día' : 'Cambiar a modo noche'"
+        >
+          <ng-icon [name]="tema.oscuro() ? 'lucideSun' : 'lucideMoon'" />
+        </button>
+
+        <a
+          hlmBtn
+          variant="outline"
+          size="icon"
+          routerLink="/alertas"
+          class="relative"
+          aria-label="Pendientes"
+          [hlmTooltip]="alertas.hayVencidas() ? 'Tiene plazos vencidos' : 'Pendientes'"
+        >
+          <ng-icon name="lucideBell" />
+          @if (alertas.total() > 0) {
+            <span
+              class="absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[0.7rem] font-semibold text-white"
+              [class]="alertas.hayVencidas() ? 'bg-destructive' : alertas.hayPorVencer() ? 'bg-warning text-black' : 'bg-primary'"
+            >
+              {{ alertas.total() }}
+            </span>
+          }
+        </a>
+
+        <button
+          type="button"
+          class="hover:bg-muted flex items-center gap-1.5 rounded-full p-0.5 pe-1.5"
+          [hlmDropdownMenuTrigger]="menuCuenta"
+          align="end"
+          aria-label="Opciones de la cuenta"
+        >
+          <span hlmAvatar>
+            <span hlmAvatarFallback class="bg-primary/10 text-primary text-xs font-semibold">{{ iniciales() }}</span>
+          </span>
+          <ng-icon name="lucideChevronsUpDown" class="text-muted-foreground hidden text-sm sm:block" />
+        </button>
+        <ng-template #menuCuenta>
+          <hlm-dropdown-menu class="w-60">
+            <hlm-dropdown-menu-label>
+              <span class="block truncate text-sm font-medium">{{ u.nombres }} {{ u.apellidos }}</span>
+              <span class="text-muted-foreground block truncate text-xs font-normal">{{ u.unidad }}</span>
+            </hlm-dropdown-menu-label>
+            <hlm-dropdown-menu-separator />
+            <button hlmDropdownMenuItem type="button" (triggered)="irA('/cambiar-contrasena')">
+              <ng-icon name="lucideKeyRound" />
+              Cambiar contraseña
+            </button>
+            <button hlmDropdownMenuItem type="button" (triggered)="tema.alternar()">
+              <ng-icon [name]="tema.oscuro() ? 'lucideSun' : 'lucideMoon'" />
+              {{ tema.oscuro() ? 'Modo día' : 'Modo noche' }}
+            </button>
+            <hlm-dropdown-menu-separator />
+            <button hlmDropdownMenuItem variant="destructive" type="button" (triggered)="salir()">
+              <ng-icon name="lucideLogOut" />
+              Cerrar sesión
+            </button>
+          </hlm-dropdown-menu>
+        </ng-template>
+      </header>
+
+      <router-outlet />
+    </main>
+  </div>
+}

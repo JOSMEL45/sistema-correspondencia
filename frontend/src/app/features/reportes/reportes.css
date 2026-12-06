@@ -1,0 +1,89 @@
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0;
+  border-bottom: 2px solid var(--borde);
+}
+
+.pestanas button {
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+}
+
+.pestanas button.activa {
+  background: var(--morado);
+  color: var(--sobre-morado);
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+
+.numero {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.barra-celda {
+  width: 45%;
+}
+
+.barra {
+  display: block;
+  height: 0.8rem;
+  min-width: 2px;
+  border-radius: 4px;
+  background: var(--morado);
+}
+
+.rojo {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.detalle {
+  max-width: 420px;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.nota {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.membrete {
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 3px solid var(--morado);
+}
+
+.membrete span {
+  display: block;
+}
+
+.paginacion {
+  margin: 1rem 0 2rem;
+}
+
+@media print {
+  .barra {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+.subgrupo {
+  display: contents;
+}

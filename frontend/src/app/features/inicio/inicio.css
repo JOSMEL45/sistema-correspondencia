@@ -1,0 +1,53 @@
+dl {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.8rem;
+  max-width: 640px;
+  padding: 1.5rem;
+  border-radius: 14px;
+  background: var(--papel);
+}
+
+dt {
+  color: var(--texto-suave);
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.avisos {
+  max-width: 640px;
+  margin-bottom: 1rem;
+  border-left: 6px solid var(--ambar);
+}
+
+.avisos.urgente {
+  border-left-color: var(--error);
+}
+
+.avisos h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.avisos {
+  border-left-color: var(--morado);
+}
+
+.avisos.atencion {
+  border-left-color: var(--ambar);
+}
+
+.avisos.urgente {
+  border-left-color: var(--error);
+}
+
+.rojo {
+  color: var(--error);
+}
+
+.amarillo {
+  color: var(--aviso-texto);
+}

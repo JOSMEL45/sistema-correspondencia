@@ -1,0 +1,13 @@
+.resumen {
+  margin-top: 0;
+  color: var(--texto-suave);
+}
+
+.vista {
+  display: block;
+  max-width: 260px;
+  max-height: 260px;
+  margin-top: 0.8rem;
+  border-radius: 10px;
+  object-fit: contain;
+}

@@ -1,0 +1,61 @@
+.ubicacion {
+  border-left: 6px solid var(--morado);
+}
+
+.etiqueta {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.situacion {
+  margin: 0.2rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.lugar {
+  margin: 0.1rem 0 0.8rem;
+  color: var(--morado);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.35rem;
+  margin: 0 0 0.6rem;
+}
+
+dt {
+  color: var(--texto-suave);
+}
+
+dd {
+  margin: 0;
+}
+
+.semaforo {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.semaforo.verde {
+  background: var(--ok-fondo);
+  color: var(--ok-texto);
+}
+
+.semaforo.amarillo {
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
+}
+
+.semaforo.rojo {
+  background: var(--mal-fondo);
+  color: var(--error);
+}
