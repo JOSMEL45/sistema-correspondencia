@@ -56,7 +56,49 @@ Escenario de demostración con datos ficticios:
 | 5 | Despacho y archivista | Verifican y archivan con número de fojas | La hoja queda archivada y consultable |
 | 6 | Cualquier usuario | Busca la hoja por su código | Se muestra su ubicación y su recorrido completo |
 
-## 7. Resultados esperados y criterios de evaluación futura
+## 7. Capturas de pantalla
+
+Todas las capturas usan datos ficticios.
+
+**Inicio de sesión**
+
+![Inicio de sesión](docs/01-inicio-de-sesion.png)
+
+**Alertas de plazos (jefe de unidad):** rojo = vencida, amarillo = por vencer, verde = a tiempo.
+
+![Pendientes y alertas](docs/04-pendientes-y-alertas.png)
+
+**Bandeja del jefe de unidad, con contador regresivo y botones Aceptar y Rechazar**
+
+![Bandeja en tarjetas](docs/05-bandeja-jefe-de-unidad.png)
+
+![Bandeja en tabla](docs/06-bandeja-vista-tabla.png)
+
+**Inicio de Despacho, con el resumen de hojas por estado y tipo**
+
+![Inicio de Despacho](docs/07-inicio-despacho.png)
+
+**Lista de hojas de ruta y registro de una hoja nueva**
+
+![Hojas de ruta](docs/08-hojas-de-ruta.png)
+
+![Crear hoja de ruta](docs/09-crear-hoja-de-ruta.png)
+
+**Detalle de una hoja y su recorrido completo**
+
+![Detalle de la hoja](docs/10-detalle-hoja-concluida.png)
+
+![Recorrido de la hoja](docs/11-recorrido-de-la-hoja.png)
+
+**Archivo**
+
+![Archivo](docs/12-archivo.png)
+
+**Gestión de usuarios (administrador)**
+
+![Usuarios](docs/13-usuarios.png)
+
+## 8. Resultados esperados y criterios de evaluación futura
 
 Las metas se medirán en Taller de Grado II, antes y después de usar el sistema:
 
@@ -66,13 +108,13 @@ Las metas se medirán en Taller de Grado II, antes y después de usar el sistema
 - Todos los trámites con plazo y estado visibles.
 - Menos casos de extravío o reposición de documentos que antes del sistema.
 
-## 8. Limitaciones
+## 9. Limitaciones
 
 - Es un prototipo: no incluye todavía el portal de consulta ciudadana ni la conexión con el sistema de la Alcaldía central.
 - La validación con usuarios reales y la medición de los indicadores se realizan en Taller de Grado II.
 - No está publicado en un servidor de producción; se ejecuta en un computador local conectado a un proyecto de Supabase.
 
-## 9. Cómo ejecutarlo
+## 10. Cómo ejecutarlo
 
 ### Requisitos
 
@@ -87,6 +129,7 @@ Las metas se medirán en Taller de Grado II, antes y después de usar el sistema
    2. En **Authentication > Users**, crear un usuario con el correo `admin@sadm6.local` y una contraseña propia.
    3. `database/02_primer_administrador.sql` (reemplazar `PONER_CI` por un número de carnet ficticio).
    4. `database/03_envio_a_archivo.sql`
+   5. (Opcional, solo para ver la demostración) `database/04_datos_demo.sql`: carga usuarios y hojas de ruta ficticias, con plazos en rojo, amarillo y verde. Antes de ejecutarlo, reemplazar `PONER_CLAVE_DEMO` por una contraseña propia. Usuarios demo (todos con esa contraseña): `despacho.demo`, `jefe.infra.demo`, `jefe.finanzas.demo`, `jefe.juridica.demo`, `jefe.humano.demo`, `tec.verdes.demo`, `tec.transporte.demo`, `archivista.demo` y `admin.demo`.
 3. En **Project Settings > API** copiar la URL del proyecto y las claves; en **Project Settings > Database** copiar la cadena de conexión.
 
 ### Paso 2. Configurar y encender el servidor (backend)
@@ -130,7 +173,7 @@ Abrir <http://localhost:4200> e ingresar con el usuario administrador creado en 
 
 En Windows también se pueden usar los archivos `backend/INICIAR_BACKEND.bat` y `INICIAR_FRONTEND.bat`.
 
-## 10. Estructura del repositorio
+## 11. Estructura del repositorio
 
 ```
 backend/     Servidor Express + TypeScript (módulos por funcionalidad)
@@ -139,7 +182,7 @@ database/    Scripts SQL de la base de datos
 docs/        Capturas de pantalla de la demostración
 ```
 
-## 11. Seguridad
+## 12. Seguridad
 
 - Las claves y la cadena de conexión se leen de variables de entorno (`.env`), que no se versionan.
 - Los permisos se controlan por rol en el servidor, y la base de datos tiene seguridad por filas (RLS) habilitada.
